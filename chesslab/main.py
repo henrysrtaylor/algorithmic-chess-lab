@@ -1,6 +1,6 @@
 """Application entry point."""
 
-from project_name.utils.name import add
+from chesslab.utils.name import add
 
 
 def main() -> None:
