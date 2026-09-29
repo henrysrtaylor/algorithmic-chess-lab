@@ -1,5 +1,5 @@
 """Public package interface."""
 
-from chesslab.utils.name import add
+from chesslab.env import ChessEnv, StepResult, outcome_reward
 
-__all__ = ["add"]
+__all__ = ["ChessEnv", "StepResult", "outcome_reward"]
