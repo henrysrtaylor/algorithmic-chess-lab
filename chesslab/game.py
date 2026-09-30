@@ -19,3 +19,12 @@ def play_game(white: Player, black: Player, env: ChessEnv) -> chess.Board:
         if env.step(move).truncated:
             break
     return board
+
+
+def describe_result(board: chess.Board) -> str:
+    """Return the score and reason, e.g. ``"0-1 (checkmate)"``."""
+    outcome = board.outcome()
+    if outcome is None:
+        return "* (unfinished)"
+    reason = outcome.termination.name.lower().replace("_", " ")
+    return f"{board.result()} ({reason})"
