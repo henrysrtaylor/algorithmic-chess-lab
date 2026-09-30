@@ -1,13 +1,14 @@
 """Public package interface."""
 
+from chesslab.agents import Player, RandomAgent
 from chesslab.env import ChessEnv, StepResult, outcome_reward
-from chesslab.match import MatchResult, MatchRunner, Player
+from chesslab.game import play_game
 
 __all__ = [
     "ChessEnv",
-    "MatchResult",
-    "MatchRunner",
     "Player",
+    "RandomAgent",
     "StepResult",
     "outcome_reward",
+    "play_game",
 ]

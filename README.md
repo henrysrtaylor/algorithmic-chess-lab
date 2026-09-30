@@ -11,14 +11,16 @@ human-versus-agent play, and custom agent implementations.
 
 ## 📋 Core Components
 
+- Implement the core chess environment
+
 ## 📈 Future Roadmap
 
-- Implement the core chess environment
 - Define configurable reward functions
 - Add built-in agents with different strategies
 - Support agent-versus-agent matches
 - Support interactive human-versus-agent play
 - Document the custom agent interface
+- Create an evolutionary evaluation type
 
 ## 📂 Project Structure
 

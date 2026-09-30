@@ -1,7 +1,7 @@
 # Virtual Environments
 .venv/
 venv/
-ENV/
+/ENV/
 
 # Secrets & Local Configs
 .env
