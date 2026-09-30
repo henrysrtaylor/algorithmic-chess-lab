@@ -12,13 +12,14 @@ human-versus-agent play, and custom agent implementations.
 ## 📋 Core Components
 
 - Implement the core chess environment
+- Impliment pygame frontend to play agents
+- Support agent-versus-agent matches
+- Support interactive human-versus-agent play
 
 ## 📈 Future Roadmap
 
 - Define configurable reward functions
-- Add built-in agents with different strategies
-- Support agent-versus-agent matches
-- Support interactive human-versus-agent play
+- Add built-in agents with different strategies (greedy, minimax, MCTS, LLM)
 - Document the custom agent interface
 - Create an evolutionary evaluation type
 
@@ -26,16 +27,25 @@ human-versus-agent play, and custom agent implementations.
 
 ```text
 algorithmic-chess-lab/
-├── docs/                   # Project documentation
-├── chesslab/           # Python package
-│   ├── utils/              # Reusable helper modules
-│   ├── __init__.py         # Public package interface
-│   └── main.py             # Application entry point
-├── .gitignore              # Git ignore rules
-├── LICENSE                 # Project license
-├── pyproject.toml          # Project and tool configuration
-├── README.md               # Project documentation
-└── uv.lock                 # Locked dependency versions
+├── docs/                       # Project documentation
+├── chesslab/                   # Python package
+│   ├── agents/                 # Chess-playing agents
+│   │   ├── __init__.py         # Exports Player and the built-in agents
+│   │   ├── base.py             # Player base class every agent inherits from
+│   │   └── random_agent.py     # RandomAgent: plays random legal moves
+│   ├── env/                    # Backend: the chess environment
+│   │   ├── __init__.py         # Exports ChessEnv, StepResult and rewards
+│   │   ├── chess_env.py        # ChessEnv: reset, step, legal moves, max plies
+│   │   └── rewards.py          # Reward functions (outcome_reward)
+│   ├── __init__.py             # Public package interface
+│   ├── game.py                 # Headless game loop and result description
+│   ├── gui.py                  # Pygame front end: play or watch in a window
+│   └── main.py                 # Application entry point (command-line options)
+├── .gitignore                  # Git ignore rules
+├── LICENSE                     # Project license
+├── pyproject.toml              # Project and tool configuration
+├── README.md                   # Project documentation
+└── uv.lock                     # Locked dependency versions
 ```
 
 ## 🚀 Getting Started
