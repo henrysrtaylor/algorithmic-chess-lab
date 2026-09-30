@@ -1,20 +1,22 @@
 [project]
-name = "py-project-starter"
+name = "algorithmic-chess-lab"
 version = "0.1.0"
-description = "A modern Python project starter template"
+description = "A Python chess environment for building and challenging custom chess AI agents/algorithms"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "chess>=1.10.0",
     "pydantic>=2.0.0",
+    "pygame-ce>=2.5.0",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Configured for your root `project_name` package
+# Configured for your root `chesslab` package
 [tool.hatch.build.targets.wheel]
-packages = ["project_name"]
+packages = ["chesslab"]
 
 # Development Dependencies (installed via `uv sync`)
 [dependency-groups]
