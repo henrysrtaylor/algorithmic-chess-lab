@@ -32,11 +32,10 @@ algorithmic-chess-lab/
 │   ├── agents/                 # Chess-playing agents
 │   │   ├── __init__.py         # Exports Player and the built-in agents
 │   │   ├── base.py             # Player base class every agent inherits from
-│   │   └── random_agent.py     # RandomAgent: plays random legal moves
+│   │   └── random.py     # RandomAgent: plays random legal moves
 │   ├── env/                    # Backend: the chess environment
-│   │   ├── __init__.py         # Exports ChessEnv, StepResult and rewards
-│   │   ├── chess_env.py        # ChessEnv: reset, step, legal moves, max plies
-│   │   └── rewards.py          # Reward functions (outcome_reward)
+│   │   ├── __init__.py         # Exports ChessEnv and StepResult
+│   │   └── chess_env.py        # ChessEnv: reset, step, legal moves, max plies
 │   ├── __init__.py             # Public package interface
 │   ├── game.py                 # Headless game loop and result description
 │   ├── gui.py                  # Pygame front end: play or watch in a window

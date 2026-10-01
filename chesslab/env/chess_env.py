@@ -2,29 +2,26 @@
 
 python-chess's Board does all the chess rules (legal moves, castling, en
 passant, promotion, draws). ChessEnv adds what an agent environment needs on
-top: starting a game, applying a move, a reward, and knowing when to stop.
+top: starting a game, applying a move, and knowing when to stop.
+
+The environment only reports the objective outcome of a game (via the board:
+``board.outcome()`` / ``board.result()``). Judging how good a position is,
+such as an evaluation or reward function, is each agent's own business.
 """
 
-from collections.abc import Callable
 from typing import NamedTuple
 
 import chess
-
-from chesslab.env.rewards import outcome_reward
-
-# A reward function takes the board *after* a move and returns a number.
-RewardFn = Callable[[chess.Board], float]
 
 
 class StepResult(NamedTuple):
     """What :meth:`ChessEnv.step` returns.
 
-    A NamedTuple is a tuple with named items: use ``result.reward``, or unpack
-    it as ``board, reward, terminated, truncated = env.step(move)``.
+    A NamedTuple is a tuple with named items: use ``result.terminated``, or
+    unpack it as ``board, terminated, truncated = env.step(move)``.
     """
 
     observation: chess.Board  # the board after the move
-    reward: float  # for the player who just moved
     terminated: bool  # the game ended by the rules (checkmate or a draw)
     truncated: bool  # the game hit max_plies before ending
 
@@ -32,16 +29,12 @@ class StepResult(NamedTuple):
 class ChessEnv:
     """A chess game that agents can play by calling :meth:`step`."""
 
-    def __init__(
-        self, reward_fn: RewardFn = outcome_reward, max_plies: int | None = None
-    ) -> None:
+    def __init__(self, max_plies: int | None = None) -> None:
         """Create the environment.
 
         Args:
-            reward_fn: Turns the board after a move into a reward.
             max_plies: Stop the game after this many half-moves. None = no limit.
         """
-        self.reward_fn = reward_fn
         self.max_plies = max_plies
         self.board = chess.Board()
 
@@ -72,5 +65,4 @@ class ChessEnv:
         # ply() counts half-moves since the start of the game (for a FEN start,
         # it is worked out from the FEN's move number).
         truncated = self.max_plies is not None and self.board.ply() >= self.max_plies
-        reward = self.reward_fn(self.board)
-        return StepResult(self.board, reward, terminated, truncated)
+        return StepResult(self.board, terminated, truncated)
