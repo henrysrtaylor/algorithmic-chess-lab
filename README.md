@@ -19,7 +19,7 @@ human-versus-agent play, and custom agent implementations.
 ## 📈 Future Roadmap
 
 - Define configurable reward functions
-- Add built-in agents with different strategies (greedy, minimax, MCTS, LLM)
+- Add more built-in agents with different strategies (minimax, MCTS, LLM)
 - Document the custom agent interface
 - Create an evolutionary evaluation type
 
@@ -32,7 +32,8 @@ algorithmic-chess-lab/
 │   ├── agents/                 # Chess-playing agents
 │   │   ├── __init__.py         # Exports Player and the built-in agents
 │   │   ├── base.py             # Player base class every agent inherits from
-│   │   └── random.py     # RandomAgent: plays random legal moves
+│   │   ├── greedy_agent.py     # GreedyAgent: maximizes immediate reward
+│   │   └── random_agent.py     # RandomAgent: plays random legal moves
 │   ├── env/                    # Backend: the chess environment
 │   │   ├── __init__.py         # Exports ChessEnv and StepResult
 │   │   └── chess_env.py        # ChessEnv: reset, step, legal moves, max plies
@@ -83,6 +84,25 @@ install the project dependencies:
 
 ```powershell
 uv sync
+```
+
+### Configure a game
+
+Edit the player and game constants at the top of `chesslab/main.py`. Use
+`None` for a human player or an imported agent class such as `RandomAgent`.
+Import any other agent class you want to select.
+
+```python
+WHITE_PLAYER = None
+BLACK_PLAYER = RandomAgent
+MAX_PLIES = None
+USE_GUI = True
+```
+
+Then start the game:
+
+```powershell
+uv run python -m chesslab.main
 ```
 
 ## 🛠️ Development

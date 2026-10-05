@@ -1,20 +1,70 @@
 """An agent that plays greedy legal moves."""
 
+import random
+
 import chess
 
 from chesslab.agents.base import Player
 
+_PIECE_VALUES: dict[chess.PieceType, int] = {
+    chess.PAWN: 1,
+    chess.KNIGHT: 3,
+    chess.BISHOP: 3,
+    chess.ROOK: 5,
+    chess.QUEEN: 9,
+}
+_CHECKMATE_REWARD = 10_000
+
 
 class GreedyAgent(Player):
-    """Picks moves which maximise points/ material on next turn."""
+    """Pick moves that maximize terminal outcomes and immediate material."""
 
     name = "Greedy"
 
-    def reward(self):
-        # TODO
-        
-        pass
-    
+    def __init__(self, seed: int | None = None) -> None:
+        self.rng = random.Random(seed)
+
+    def _reward(self, board: chess.Board, colour: chess.Color) -> int:
+        """Score ``board`` from ``colour``'s perspective.
+        Finds the value of the board which maximises high value material of the
+        given colour, minus the value of the opponent's material.
+        """
+        outcome = board.outcome()
+        if outcome is not None:
+            if outcome.winner is None:
+                return 0
+            return _CHECKMATE_REWARD if outcome.winner == colour else -_CHECKMATE_REWARD
+
+        own_material = sum(
+            value * len(board.pieces(piece_type, colour))
+            for piece_type, value in _PIECE_VALUES.items()
+        )
+        opponent_material = sum(
+            value * len(board.pieces(piece_type, not colour))
+            for piece_type, value in _PIECE_VALUES.items()
+        )
+        return own_material - opponent_material
+
     def choose_move(self, board: chess.Board) -> chess.Move:
-        # TODO based on reward
-        return list(board.legal_moves)[0]
+        """Choose the move that maximizes the immediate material and terminal outcomes.
+        iterates over all legal moves and selects the one with the highest reward.
+        """
+        colour = board.turn # get colour
+        best_reward: int | None = None
+        best_moves: list[chess.Move] = []
+
+        for move in list(board.legal_moves):
+            print(move, self._reward(board, colour))
+            board.push(move)
+            try:
+                reward = self._reward(board, colour)
+            finally:
+                board.pop()
+
+            if best_reward is None or reward > best_reward:
+                best_reward = reward
+                best_moves = [move]
+            elif reward == best_reward:
+                best_moves.append(move)
+
+        return self.rng.choice(best_moves)
