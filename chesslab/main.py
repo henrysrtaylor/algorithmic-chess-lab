@@ -1,14 +1,14 @@
 """Application entry point: configure the players and start a game."""
 
-from chesslab.agents import Player, RandomAgent, GreedyAgent
+from chesslab.agents import Player, RandomAgent, GreedyAgent, MinimaxAgent
 from chesslab.env import ChessEnv
 from chesslab.game import describe_result, play_game
 
 # classes not constructed yet
-WHITE_PLAYER: type[Player] | None = None
-BLACK_PLAYER: type[Player] | None = GreedyAgent
+WHITE_PLAYER: type[Player] | None = MinimaxAgent
+BLACK_PLAYER: type[Player] | None = MinimaxAgent
 MAX_PLIES: int | None = None
-USE_GUI = True
+USE_GUI = False
 
 
 def main() -> None:

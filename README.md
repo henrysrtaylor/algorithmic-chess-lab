@@ -15,13 +15,11 @@ human-versus-agent play, and custom agent implementations.
 - Impliment pygame frontend to play agents
 - Support agent-versus-agent matches
 - Support interactive human-versus-agent play
+- Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
 
 ## 📈 Future Roadmap
 
-- Define configurable reward functions
-- Add more built-in agents with different strategies (minimax, MCTS, LLM)
-- Document the custom agent interface
-- Create an evolutionary evaluation type
+- Complete minimax move search and add more agents (MCTS, LLM)
 
 ## 📂 Project Structure
 
@@ -33,6 +31,7 @@ algorithmic-chess-lab/
 │   │   ├── __init__.py         # Exports Player and the built-in agents
 │   │   ├── base.py             # Player base class every agent inherits from
 │   │   ├── greedy_agent.py     # GreedyAgent: maximizes immediate reward
+│   │   ├── minimax_agent.py    # MinimaxAgent: minimax search in progress
 │   │   └── random_agent.py     # RandomAgent: plays random legal moves
 │   ├── env/                    # Backend: the chess environment
 │   │   ├── __init__.py         # Exports ChessEnv and StepResult

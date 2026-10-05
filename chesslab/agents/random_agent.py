@@ -1,7 +1,6 @@
 """An agent that plays random legal moves."""
 
 import random
-
 import chess
 
 from chesslab.agents.base import Player
