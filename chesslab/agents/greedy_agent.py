@@ -1,6 +1,7 @@
 """An agent that plays greedy legal moves."""
 
 import random
+
 import chess
 
 from chesslab.agents.base import Player
@@ -49,7 +50,7 @@ class GreedyAgent(Player):
         """Choose the move that maximizes the immediate material and terminal outcomes.
         iterates over all legal moves and selects the one with the highest reward.
         """
-        colour = board.turn # get colour
+        colour = board.turn  # get colour
         best_evaluate: int | None = None
         best_moves: list[chess.Move] = []
 
