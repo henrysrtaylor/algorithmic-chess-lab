@@ -16,10 +16,15 @@ human-versus-agent play, and custom agent implementations.
 - Support agent-versus-agent matches
 - Support interactive human-versus-agent play
 - Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
+- Enhancements: Minimax (alpha beta pruning)
 
 ## 📈 Future Roadmap
 
-- Complete minimax move search and add more agents (MCTS, LLM)
+- More agents (MCTS, LLM)
+- Parameters or config for each agent type
+- Script to run multiple games and record results
+- Enhancements: Minimax (Move ordering)
+- Advanced: AlphaGo
 
 ## 📂 Project Structure
 

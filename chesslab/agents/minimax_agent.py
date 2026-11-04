@@ -125,7 +125,7 @@ def _positional_score(board: chess.Board, colour: chess.Color) -> int:
         for piece_type, table in _PSTS[colour].items()
         for sq in board.pieces(piece_type, colour)
     )
-    
+
 
 def _mobility_score(board: chess.Board, colour: chess.Color) -> int:
     """Side-to-move legal move count, signed for colour, times the weight."""
@@ -137,7 +137,9 @@ def _mobility_score(board: chess.Board, colour: chess.Color) -> int:
 def _pawn_structure_score(board: chess.Board, colour: chess.Color) -> int:
     """Penalise doubled and isolated pawns."""
     own_pawns = board.pieces(chess.PAWN, colour)
-    own_files = [chess.square_file(sq) for sq in own_pawns]  # One per pawn, e.g. [0, 0, 6, 7]
+
+    # One per pawn, e.g. [0, 0, 6, 7]
+    own_files = [chess.square_file(sq) for sq in own_pawns]
     score = 0
 
     for file in set(own_files):
@@ -148,18 +150,18 @@ def _pawn_structure_score(board: chess.Board, colour: chess.Color) -> int:
     return score
 
 
-# add alpha-beta pruning
-# add config option
-
 class MinimaxAgent(Player):
     """Minimax chess playing agent."""
 
     name = "Minimax"
 
-    def __init__(self, depth: int = 3, seed: int | None = None) -> None:
+    def __init__(
+        self, depth: int = 4, pruning: bool = True, seed: int | None = None
+    ) -> None:
         assert isinstance(depth, int) and depth > 0, "Depth must be a positive integer."
         self.depth = depth
         self.rng = random.Random(seed)
+        self.pruning = pruning
 
     def _evaluate(self, board: chess.Board, colour: chess.Color, depth: int) -> int:
         """Evaluate the board from the perspective of the given colour."""
@@ -202,7 +204,13 @@ class MinimaxAgent(Player):
         )
 
     def minimax(
-        self, board: chess.Board, depth: int, max_bool: bool, colour: chess.Color
+        self,
+        board: chess.Board,
+        depth: int,
+        max_bool: bool,
+        colour: chess.Color,
+        alpha: float = float("-inf"),
+        beta: float = float("inf"),
     ) -> tuple[int, chess.Move | None]:
         """Recursive minimax search using push/pop to avoid board copies.
         Colour the same as utility from perspective of Max player.
@@ -220,24 +228,36 @@ class MinimaxAgent(Player):
             best_reward = -float("inf")
             for move in legal_moves:
                 board.push(move)
-                reward, _ = self.minimax(board, depth - 1, False, colour)
+                reward, _ = self.minimax(board, depth - 1, False, colour, alpha, beta)
                 board.pop()
 
                 if reward > best_reward:
                     best_reward = reward
                     best_move = move
+
+                alpha = max(alpha, best_reward) if self.pruning else alpha
+
+                if self.pruning and (alpha >= beta):
+                    break
+
             return int(best_reward), best_move
 
         else:
             best_reward = float("inf")
             for move in legal_moves:
                 board.push(move)
-                reward, _ = self.minimax(board, depth - 1, True, colour)
+                reward, _ = self.minimax(board, depth - 1, True, colour, alpha, beta)
                 board.pop()
 
                 if reward <= best_reward:
                     best_reward = reward
                     best_move = move
+
+                beta = min(beta, best_reward) if self.pruning else beta
+
+                if self.pruning and (alpha >= beta):
+                    break
+
             return int(best_reward), best_move
 
     def choose_move(self, board: chess.Board) -> chess.Move:

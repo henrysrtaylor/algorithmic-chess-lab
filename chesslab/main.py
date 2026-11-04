@@ -1,6 +1,6 @@
 """Application entry point: configure the players and start a game."""
 
-from chesslab.agents import RandomAgent, GreedyAgent, MinimaxAgent, Player
+from chesslab.agents import MinimaxAgent, Player
 from chesslab.env import ChessEnv
 from chesslab.game import describe_result, play_game
 
