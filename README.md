@@ -23,7 +23,7 @@ human-versus-agent play, and custom agent implementations.
 - More agents (MCTS, LLM)
 - Parameters or config for each agent type
 - Script to run multiple games and record results
-- Enhancements: Minimax (Move ordering)
+- Minimax Enhancements: Move ordering
 - Advanced: AlphaGo
 
 ## 📂 Project Structure
