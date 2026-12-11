@@ -1,23 +1,23 @@
 """Application entry point: configure the players and start a game."""
 
-from chesslab.agents import Player, RandomAgent, GreedyAgent
+from chesslab.agents import MinimaxAgent, Player
 from chesslab.env import ChessEnv
 from chesslab.game import describe_result, play_game
 
 # classes not constructed yet
 WHITE_PLAYER: type[Player] | None = None
-BLACK_PLAYER: type[Player] | None = GreedyAgent
+BLACK_PLAYER: type[Player] | None = MinimaxAgent
 MAX_PLIES: int | None = None
 USE_GUI = True
 
 
 def main() -> None:
-    # constructed classes
+    # constructed classes here
     white = WHITE_PLAYER() if WHITE_PLAYER is not None else None
     black = BLACK_PLAYER() if BLACK_PLAYER is not None else None
     env = ChessEnv(max_plies=MAX_PLIES)
 
-    if not USE_GUI: # headless game
+    if not USE_GUI:  # headless game
         if white is None or black is None:
             raise ValueError("Headless games require two agent players")
         board = play_game(white, black, env)

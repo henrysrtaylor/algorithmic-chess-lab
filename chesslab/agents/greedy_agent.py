@@ -6,6 +6,7 @@ import chess
 
 from chesslab.agents.base import Player
 
+# defined piece values and checkmate reward for the greedy evaluation function
 _PIECE_VALUES: dict[chess.PieceType, int] = {
     chess.PAWN: 1,
     chess.KNIGHT: 3,
@@ -24,7 +25,7 @@ class GreedyAgent(Player):
     def __init__(self, seed: int | None = None) -> None:
         self.rng = random.Random(seed)
 
-    def _reward(self, board: chess.Board, colour: chess.Color) -> int:
+    def _evaluate(self, board: chess.Board, colour: chess.Color) -> int:
         """Score ``board`` from ``colour``'s perspective.
         Finds the value of the board which maximises high value material of the
         given colour, minus the value of the opponent's material.
@@ -49,22 +50,22 @@ class GreedyAgent(Player):
         """Choose the move that maximizes the immediate material and terminal outcomes.
         iterates over all legal moves and selects the one with the highest reward.
         """
-        colour = board.turn # get colour
-        best_reward: int | None = None
+        colour = board.turn  # get colour
+        best_evaluate: int | None = None
         best_moves: list[chess.Move] = []
 
         for move in list(board.legal_moves):
-            print(move, self._reward(board, colour))
+            print(move, self._evaluate(board, colour))
             board.push(move)
             try:
-                reward = self._reward(board, colour)
+                reward = self._evaluate(board, colour)
             finally:
                 board.pop()
 
-            if best_reward is None or reward > best_reward:
-                best_reward = reward
+            if best_evaluate is None or reward > best_evaluate:
+                best_evaluate = reward
                 best_moves = [move]
-            elif reward == best_reward:
+            elif reward == best_evaluate:
                 best_moves.append(move)
 
         return self.rng.choice(best_moves)
