@@ -24,7 +24,7 @@ human-versus-agent play, and custom agent implementations.
 - Parameters or config for each agent type
 - Script to run multiple games and record results
 - Minimax Enhancements: Move ordering
-- Advanced: AlphaGo
+- AlphaGo implimentation with policy and reward network
 
 ## 📂 Project Structure
 
