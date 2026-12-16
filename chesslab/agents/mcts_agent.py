@@ -218,10 +218,23 @@ class MCTS:
         if not init_node:
             raise ValueError(f"Node {0} does not exist in tree")
         
+        # backprop node to backprop from it
+        backprop_node: Node | None = self.tree.get(s_name, None)
+        if not backprop_node:
+            raise ValueError(f"Node {s_name} does not exist in tree")
+        
+        # score end state
         colour: Color = init_node.s_colour
         score: int = _score_outcome(colour=colour, outcome=outcome)
         
+        # backprop from s_name (expanded/selected node)
+        # while not None. Only s_name has s_parent == None
+        while backprop_node.s_parent:
+            backprop_node.total_score += score
+            backprop_node.num_vists += 1
+            
+            s_parent = backprop_node.s_parent
+            backprop_node: Node | None = self.tree.get(s_parent, None)
+            if not backprop_node:
+                raise ValueError(f"Node {s_parent} does not exist in tree")
         
-        
-        # backprop +1 vist and score from node
-        # locate expanded node
