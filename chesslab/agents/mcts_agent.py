@@ -3,8 +3,9 @@
 import random
 from math import inf, log, sqrt
 from typing import TYPE_CHECKING
-
 from chess import Board
+
+from chesslab.agents.base import Player
 
 if TYPE_CHECKING:
     from chess import Color, Move, Outcome
@@ -12,6 +13,49 @@ if TYPE_CHECKING:
 
 EXPLORATION_PARAM = 2
 
+class MctsAgent(Player):
+    """Plays MCTS strategy for chess."""
+
+    name = "MCTS"
+
+    def __init__(self, time_s: int) -> None:
+        self.time_s: int = time_s
+
+    def choose_move(self, board: Board) -> Move:
+        mcts = MCTS(
+            init_state=board,
+            time_s=self.time_s,
+        )
+        
+        # start time
+        while 
+        
+        # finds node through ucb
+        selected_s_name: int = mcts.selection()
+        
+        # load node and check
+        node: Node | None = mcts.tree.get(selected_s_name, None)
+        if not node:
+            raise ValueError(f"Node {selected_s_name} does not exist in tree")
+        
+        # roll out or expand
+        if node.num_vists == 0:
+            outcome: Outcome | None = mcts.rollout(selected_s_name)
+        else:
+            mcts.explansion(selected_s_name)
+            
+            # select child s_name
+            selected_s_name: int = node.s_children[0]
+            outcome: Outcome | None = mcts.rollout(selected_s_name)
+        
+        mcts.backpropagation(selected_s_name, outcome)
+        
+        
+        
+        
+        
+        
+        
 
 class Node:
     def __init__(
@@ -78,7 +122,7 @@ class MCTS:
             s_parent=None,
         )
         self._append_node_tree(node=init_node)  # add init tree state
-
+        
     def _append_node_tree(self, node: Node):
         """Append node to tree.
         Add to s_num_counter to keep track of latest ID"""
@@ -133,7 +177,7 @@ class MCTS:
                     num_visits=child_node.num_vists,
                 )
 
-                if score >= best_child_score:
+                if score > best_child_score:
                     best_child_score = score
                     best_child_name = c_name
 
@@ -150,12 +194,12 @@ class MCTS:
 
     def rollout(self, s_name: int) -> Outcome | None:
         """Rollout play from given s_name node."""
-        init_node: Node | None = self.tree.get(s_name, None)
-        if not init_node:
+        selected_node: Node | None = self.tree.get(s_name, None)
+        if not selected_node:
             raise ValueError(f"Node {s_name} does not exist in tree")
 
         # don't modify state associated with node
-        game_state: Board = init_node.state.copy()
+        game_state: Board = selected_node.state.copy()
 
         while not game_state.is_game_over(claim_draw=True):
             move = random.choice(list(game_state.legal_moves))
@@ -189,7 +233,7 @@ class MCTS:
             # append to tree and increase s_num_counter
             self._append_node_tree(node=child_node)
 
-    def backpropagation(self, s_name: int, outcome: Outcome) -> None:
+    def backpropagation(self, s_name: int, outcome: Outcome | None) -> None:
         """Backpropagate the total score and vists up the tree from 
             s_name node on tree.
         """
@@ -225,12 +269,12 @@ class MCTS:
         
         # score end state
         colour: Color = init_node.s_colour
-        score: int = _score_outcome(colour=colour, outcome=outcome)
+        outcome_score: int = _score_outcome(colour=colour, outcome=outcome)
         
         # backprop from s_name (expanded/selected node)
         # while not None. Only s_name has s_parent == None
         while backprop_node.s_parent:
-            backprop_node.total_score += score
+            backprop_node.total_score += outcome_score
             backprop_node.num_vists += 1
             
             s_parent = backprop_node.s_parent
