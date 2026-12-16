@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from chess import Board
 
 if TYPE_CHECKING:
-    from chess import Color, Move
+    from chess import Color, Move, Outcome
 
 
 EXPLORATION_PARAM = 2
@@ -148,18 +148,21 @@ class MCTS:
         # if candidate node is leaf node, select
         return candidate_node.s_name
 
-    def rollout(self, s_name: int) -> Board:
+    def rollout(self, s_name: int) -> Outcome | None:
+        """Rollout play from given s_name node."""
         init_node: Node | None = self.tree.get(s_name, None)
         if not init_node:
             raise ValueError(f"Node {s_name} does not exist in tree")
 
-        init_state: Board = init_node.state.copy()
+        # don't modify state associated with node
+        game_state: Board = init_node.state.copy()
 
-        while not init_state.is_game_over():
-            move = random.choice(list(init_state.legal_moves))
-            init_state.push(move)
+        while not game_state.is_game_over(claim_draw=True):
+            move = random.choice(list(game_state.legal_moves))
+            game_state.push(move)
 
-        return init_state
+        # return outcome
+        return game_state.outcome(claim_draw=True)
 
     def explansion(self, s_name: int) -> None:
         """
@@ -170,7 +173,6 @@ class MCTS:
         if not init_node:
             raise ValueError(f"Node {s_name} does not exist in tree")
 
-        init_s_name: int = init_node.s_name
         for legal_move in init_node.legal_moves.copy():
             child_state = init_node.state.copy()
             child_state.push(legal_move)
@@ -182,13 +184,44 @@ class MCTS:
             child_node: Node = Node(
                 s_name=self.s_num_counter,
                 state=child_state,
-                s_parent=init_s_name,
+                s_parent=s_name,
             )
             # append to tree and increase s_num_counter
             self._append_node_tree(node=child_node)
 
-    def backpropagation(self) -> None:
-        # pass node or s_name and then fix colour perspective
-        # reward: simple lose, win, draw
-        # points: -1, 1, 0
-        pass
+    def backpropagation(self, s_name: int, outcome: Outcome) -> None:
+        """Backpropagate the total score and vists up the tree from 
+            s_name node on tree.
+        """
+        def _score_outcome(*, colour: Color, outcome: Outcome) -> int:
+            """Define simple score for board.
+            -1 lose, 0 draw, 1 win
+            """
+            won: Color | None = outcome.winner
+            
+            if won is None:
+                # draw
+                return 0
+            elif won == colour:
+                # won
+                return 1
+            else:
+                # won != colour:
+                # lose
+                return -1
+            
+        if not outcome or not isinstance(outcome, Outcome):
+            raise TypeError("final_state not type Outcome or None")
+        
+        # get init_node so we can tell whos turn it is
+        init_node: Node | None = self.tree.get(0, None)
+        if not init_node:
+            raise ValueError(f"Node {0} does not exist in tree")
+        
+        colour: Color = init_node.s_colour
+        score: int = _score_outcome(colour=colour, outcome=outcome)
+        
+        
+        
+        # backprop +1 vist and score from node
+        # locate expanded node
