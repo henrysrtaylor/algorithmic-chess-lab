@@ -282,14 +282,16 @@ class MCTS:
         outcome_score: int = _score_outcome(colour=colour, outcome=outcome)
 
         # backprop from s_name (expanded/selected node)
-        # while not None. Only s_name has s_parent == None
-        while backprop_node.s_parent:
+        while True:
             backprop_node.total_score += outcome_score
             backprop_node.num_vists += 1
 
             s_parent = backprop_node.s_parent
-            backprop_node: Node | None = self.tree.get(s_parent, None)
-            if not backprop_node:
+            if s_parent is None:
+                break
+
+            backprop_node = self.tree.get(s_parent)
+            if backprop_node is None:
                 raise ValueError(f"Node {s_parent} does not exist in tree")
 
     def choose_move(self) -> Move:
