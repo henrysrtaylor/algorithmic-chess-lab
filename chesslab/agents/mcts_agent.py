@@ -1,17 +1,20 @@
 """An agent that plays mcts strategy."""
 
 import random
+import time
 from math import inf, log, sqrt
 from typing import TYPE_CHECKING
-from chess import Board
+
+from chess import Board, Move, Outcome
 
 from chesslab.agents.base import Player
 
 if TYPE_CHECKING:
-    from chess import Color, Move, Outcome
+    from chess import Color
 
 
 EXPLORATION_PARAM = 2
+
 
 class MctsAgent(Player):
     """Plays MCTS strategy for chess."""
@@ -22,40 +25,13 @@ class MctsAgent(Player):
         self.time_s: int = time_s
 
     def choose_move(self, board: Board) -> Move:
-        mcts = MCTS(
+        mcts: MCTS = MCTS(
             init_state=board,
             time_s=self.time_s,
         )
-        
-        # start time
-        while 
-        
-        # finds node through ucb
-        selected_s_name: int = mcts.selection()
-        
-        # load node and check
-        node: Node | None = mcts.tree.get(selected_s_name, None)
-        if not node:
-            raise ValueError(f"Node {selected_s_name} does not exist in tree")
-        
-        # roll out or expand
-        if node.num_vists == 0:
-            outcome: Outcome | None = mcts.rollout(selected_s_name)
-        else:
-            mcts.explansion(selected_s_name)
-            
-            # select child s_name
-            selected_s_name: int = node.s_children[0]
-            outcome: Outcome | None = mcts.rollout(selected_s_name)
-        
-        mcts.backpropagation(selected_s_name, outcome)
-        
-        
-        
-        
-        
-        
-        
+        move: Move | None = mcts.choose_move()
+        return move
+
 
 class Node:
     def __init__(
@@ -63,6 +39,7 @@ class Node:
         s_name: int,
         state: Board,
         s_parent: int | None,
+        p_action: Move | None,
     ) -> None:
         """Custom Node class for tree.
         a_parent is action to get to Node state.
@@ -73,19 +50,24 @@ class Node:
             raise TypeError(f"{state} not type Board")
         if s_parent is not None and not isinstance(s_parent, int):
             raise TypeError(f"{s_parent} not type int")
+        if s_parent is not None and not isinstance(p_action, Move):
+            raise TypeError(f"{p_action} not type Move")
 
         self.s_name: int = s_name
         self.state: Board = state
         self.s_parent: int | None = s_parent
+
+        # action parent took to get to this state
+        self.p_action: Move | None = p_action
         self.s_colour: Color = self.state.turn
-        self.s_children: list[int] = []
         self.total_score: float = 0.0
         self.num_vists: int = 0
 
         # assign if leaf and legal moves
         # assume leaf node
         self.is_leaf: bool = True
-        self.legal_moves: list[Move] = list(self.state.legal_moves)
+        self.s_children: list[int] = []  # for tree
+        self.legal_moves: list[Move] = list(self.state.legal_moves)  # based on board
 
     def _append_children(self, child: int):
         """
@@ -120,9 +102,10 @@ class MCTS:
             s_name=self.s_num_counter,
             state=init_state,
             s_parent=None,
+            p_action=None,
         )
         self._append_node_tree(node=init_node)  # add init tree state
-        
+
     def _append_node_tree(self, node: Node):
         """Append node to tree.
         Add to s_num_counter to keep track of latest ID"""
@@ -147,6 +130,31 @@ class MCTS:
         return value / num_visits + self.exploration_parameter * sqrt(
             log(parent_vists) / num_visits
         )
+
+    def _select_move(self) -> Move:
+        """finally select move after algorithm has ran."""
+        S_NAME: int = 0  # get base state as we always select from here
+        candidate_node: Node | None = self.tree.get(S_NAME, None)
+        if not candidate_node:
+            raise ValueError(f"Node {S_NAME} does not exist in tree")
+
+        best_score: float = -inf
+        best_move: Move | None = candidate_node.legal_moves[0]
+        for c_name in candidate_node.s_children:
+            child_node: Node | None = self.tree.get(c_name, None)
+            if not child_node:
+                raise ValueError(f"Node {c_name} does not exist in tree")
+
+            c_score = child_node.total_score / child_node.num_vists
+
+            if c_score > best_score:
+                best_score = c_score
+                best_move = child_node.p_action
+
+        if best_move is None:
+            return candidate_node.legal_moves[0]
+
+        return best_move
 
     def selection(self) -> int:
         """Candidate node is the node we evaluate for selection.
@@ -229,20 +237,22 @@ class MCTS:
                 s_name=self.s_num_counter,
                 state=child_state,
                 s_parent=s_name,
+                p_action=legal_move,
             )
             # append to tree and increase s_num_counter
             self._append_node_tree(node=child_node)
 
     def backpropagation(self, s_name: int, outcome: Outcome | None) -> None:
-        """Backpropagate the total score and vists up the tree from 
-            s_name node on tree.
+        """Backpropagate the total score and vists up the tree from
+        s_name node on tree.
         """
+
         def _score_outcome(*, colour: Color, outcome: Outcome) -> int:
             """Define simple score for board.
             -1 lose, 0 draw, 1 win
             """
             won: Color | None = outcome.winner
-            
+
             if won is None:
                 # draw
                 return 0
@@ -253,32 +263,56 @@ class MCTS:
                 # won != colour:
                 # lose
                 return -1
-            
+
         if not outcome or not isinstance(outcome, Outcome):
             raise TypeError("final_state not type Outcome or None")
-        
+
         # get init_node so we can tell whos turn it is
         init_node: Node | None = self.tree.get(0, None)
         if not init_node:
             raise ValueError(f"Node {0} does not exist in tree")
-        
+
         # backprop node to backprop from it
         backprop_node: Node | None = self.tree.get(s_name, None)
         if not backprop_node:
             raise ValueError(f"Node {s_name} does not exist in tree")
-        
+
         # score end state
         colour: Color = init_node.s_colour
         outcome_score: int = _score_outcome(colour=colour, outcome=outcome)
-        
+
         # backprop from s_name (expanded/selected node)
         # while not None. Only s_name has s_parent == None
         while backprop_node.s_parent:
             backprop_node.total_score += outcome_score
             backprop_node.num_vists += 1
-            
+
             s_parent = backprop_node.s_parent
             backprop_node: Node | None = self.tree.get(s_parent, None)
             if not backprop_node:
                 raise ValueError(f"Node {s_parent} does not exist in tree")
-        
+
+    def choose_move(self) -> Move:
+        start: float = time.time()
+
+        while time.time() - start <= self.time_s:
+            selected_s_name: int = self.selection()
+
+            # load node and check
+            node: Node | None = self.tree.get(selected_s_name, None)
+            if not node:
+                raise ValueError(f"Node {selected_s_name} does not exist in tree")
+
+            # roll out or expand
+            if node.num_vists == 0:
+                outcome: Outcome | None = self.rollout(selected_s_name)
+            else:
+                self.explansion(selected_s_name)
+
+                # select child s_name
+                selected_s_name: int = node.s_children[0]
+                outcome: Outcome | None = self.rollout(selected_s_name)
+
+            self.backpropagation(selected_s_name, outcome)
+
+        return self._select_move()
