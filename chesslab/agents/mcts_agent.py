@@ -85,7 +85,7 @@ class MCTS:
     def __init__(
         self,
         init_state: Board,
-        time_s: int,
+        time_s: int = 5,
     ) -> None:
         if not isinstance(time_s, int):
             raise TypeError(f"{time_s} not type int")
@@ -119,6 +119,12 @@ class MCTS:
         num_visits: int,
     ) -> float:
         """ucb1 algorithm for exploration/exploitaion
+        
+        Adversial ucb1 for selection only. Flips direction of score to 
+            represent more realistic moves each player would make. 
+        Zero sum game so black may want to max while white min the score. 
+        Selection only. Backprop is from root players perspective and 
+            tries to max their score.
 
         UCB1:=
             Average value (value/num_vists) +
@@ -145,8 +151,12 @@ class MCTS:
             if not child_node:
                 raise ValueError(f"Node {c_name} does not exist in tree")
 
+            # if child node does not have vists
+            # ie no data, then skip
+            if child_node.num_vists == 0:
+                continue
+            
             c_score = child_node.total_score / child_node.num_vists
-
             if c_score > best_score:
                 best_score = c_score
                 best_move = child_node.p_action
@@ -179,8 +189,17 @@ class MCTS:
                 if not child_node:
                     raise ValueError(f"Node {c_name} does not exist in tree")
 
+                # adversial UCB - flipping values
+                # read _ucb1 docstring
+                root_colour = self.tree[0].s_colour
+                same_player = candidate_node.s_colour == root_colour
+
+                value = child_node.total_score
+                if not same_player:
+                    value = -value
+
                 score: float = self._ucb1(
-                    value=child_node.total_score,
+                    value=value,
                     parent_vists=candidate_visits,
                     num_visits=child_node.num_vists,
                 )
@@ -298,12 +317,18 @@ class MCTS:
         start: float = time.time()
 
         while time.time() - start <= self.time_s:
-            selected_s_name: int = self.selection()
-
             # load node and check
+            selected_s_name: int = self.selection()
             node: Node | None = self.tree.get(selected_s_name, None)
             if not node:
                 raise ValueError(f"Node {selected_s_name} does not exist in tree")
+
+            # check if node has an outcome (terminated)
+            # avoid rolling out or expanding
+            outcome = node.state.outcome(claim_draw=True)
+            if outcome is not None:
+                self.backpropagation(selected_s_name, outcome)
+                continue
 
             # roll out or expand
             if node.num_vists == 0:

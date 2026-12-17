@@ -18,13 +18,16 @@ human-versus-agent play, and custom agent implementations.
 - Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
 - Enhancements: Minimax (alpha beta pruning)
 
-## 📈 Future Roadmap
+## 💡 Potential Improvements
 
-- More agents (MCTS, LLM)
+Ideas for future exploration; not currently planned.
+
+- a few tests
+- More agents (LLM)
 - Parameters or config for each agent type
 - Script to run multiple games and record results
+- AlphaGo implimentation with policy and reward network.
 - Minimax Enhancements: Move ordering
-- AlphaGo implimentation with policy and reward network
 
 ## 📂 Project Structure
 
