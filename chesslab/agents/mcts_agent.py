@@ -5,15 +5,13 @@ import time
 from math import inf, log, sqrt
 from typing import TYPE_CHECKING
 
-from chess import Board, Move, Outcome
+from chess import Board, Move
 
 from chesslab.agents.base import Player
+from chesslab.agents.scoring import score_board
 
 if TYPE_CHECKING:
     from chess import Color
-
-
-EXPLORATION_PARAM = 2
 
 
 class MctsAgent(Player):
@@ -21,13 +19,22 @@ class MctsAgent(Player):
 
     name = "MCTS"
 
-    def __init__(self, time_s: int) -> None:
+    def __init__(
+        self,
+        time_s: int = 5,
+        max_rollout: int = 10,
+        exploration_parameter: int = 2
+    ) -> None:
         self.time_s: int = time_s
+        self.max_rollout: int = max_rollout
+        self.exploration_parameter: int = exploration_parameter
 
     def choose_move(self, board: Board) -> Move:
         mcts: MCTS = MCTS(
             init_state=board,
             time_s=self.time_s,
+            max_rollout=self.max_rollout,
+            exploration_parameter=self.exploration_parameter,
         )
         move: Move | None = mcts.choose_move()
         return move
@@ -85,7 +92,9 @@ class MCTS:
     def __init__(
         self,
         init_state: Board,
-        time_s: int = 5,
+        time_s: int,
+        max_rollout: int,
+        exploration_parameter: int,
     ) -> None:
         if not isinstance(time_s, int):
             raise TypeError(f"{time_s} not type int")
@@ -94,7 +103,8 @@ class MCTS:
 
         self.s_num_counter: int = 0
         self.time_s: int = time_s
-        self.exploration_parameter: int = EXPLORATION_PARAM
+        self.max_rollout: int = max_rollout
+        self.exploration_parameter: int = exploration_parameter
         self.tree: dict[int, Node] = {}
 
         # set up init node and tree
@@ -137,7 +147,7 @@ class MCTS:
             log(parent_vists) / num_visits
         )
 
-    def _select_move(self) -> Move:
+    def _select_final_move(self) -> Move:
         """finally select move after algorithm has ran."""
         S_NAME: int = 0  # get base state as we always select from here
         candidate_node: Node | None = self.tree.get(S_NAME, None)
@@ -145,7 +155,7 @@ class MCTS:
             raise ValueError(f"Node {S_NAME} does not exist in tree")
 
         best_score: float = -inf
-        best_move: Move | None = candidate_node.legal_moves[0]
+        best_move: Move | None = random.choice(candidate_node.legal_moves)
         for c_name in candidate_node.s_children:
             child_node: Node | None = self.tree.get(c_name, None)
             if not child_node:
@@ -162,9 +172,40 @@ class MCTS:
                 best_move = child_node.p_action
 
         if best_move is None:
-            return candidate_node.legal_moves[0]
+            return random.choice(candidate_node.legal_moves)
 
         return best_move
+
+    def choose_move(self) -> Move:
+        start: float = time.time()
+
+        while time.time() - start <= self.time_s:
+            # load node and check
+            selected_s_name: int = self.selection()
+            selected_node: Node | None = self.tree.get(selected_s_name, None)
+            if not selected_node:
+                raise ValueError(f"Node {selected_s_name} does not exist in tree")
+
+            # check if node has an outcome (terminated)
+            # avoid rolling out or expanding
+            s_final: Board = selected_node.state
+            if s_final.outcome(claim_draw=True) is not None:
+                self.backpropagation(selected_s_name, s_final)
+                continue
+
+            # roll out or expand
+            if selected_node.num_vists == 0:
+                s_final: Board = self.rollout(selected_s_name)
+            else:
+                self.explansion(selected_s_name)
+
+                # select child s_name
+                selected_s_name: int = random.choice(selected_node.s_children)
+                s_final: Board = self.rollout(selected_s_name)
+
+            self.backpropagation(selected_s_name, s_final)
+
+        return self._select_final_move()
 
     def selection(self) -> int:
         """Candidate node is the node we evaluate for selection.
@@ -219,7 +260,7 @@ class MCTS:
         # if candidate node is leaf node, select
         return candidate_node.s_name
 
-    def rollout(self, s_name: int) -> Outcome | None:
+    def rollout(self, s_name: int) -> Board:
         """Rollout play from given s_name node."""
         selected_node: Node | None = self.tree.get(s_name, None)
         if not selected_node:
@@ -228,12 +269,23 @@ class MCTS:
         # don't modify state associated with node
         game_state: Board = selected_node.state.copy()
 
-        while not game_state.is_game_over(claim_draw=True):
+        ply_count: int = 0
+        end_rollout: bool = (
+                game_state.is_game_over(claim_draw=True) or
+                ply_count >= self.max_rollout
+            )
+        while not end_rollout:
             move = random.choice(list(game_state.legal_moves))
             game_state.push(move)
+            
+            ply_count+=1
+            end_rollout = (
+                game_state.is_game_over(claim_draw=True) or
+                ply_count >= self.max_rollout
+            )
 
         # return outcome
-        return game_state.outcome(claim_draw=True)
+        return game_state
 
     def explansion(self, s_name: int) -> None:
         """
@@ -261,30 +313,11 @@ class MCTS:
             # append to tree and increase s_num_counter
             self._append_node_tree(node=child_node)
 
-    def backpropagation(self, s_name: int, outcome: Outcome | None) -> None:
-        """Backpropagate the total score and vists up the tree from
-        s_name node on tree.
-        """
+    def backpropagation(self, s_name: int, s_final: Board | None) -> None:
+        """Backpropagate normalized root-player scores and visits from s_name."""
 
-        def _score_outcome(*, colour: Color, outcome: Outcome) -> int:
-            """Define simple score for board.
-            -1 lose, 0 draw, 1 win
-            """
-            won: Color | None = outcome.winner
-
-            if won is None:
-                # draw
-                return 0
-            elif won == colour:
-                # won
-                return 1
-            else:
-                # won != colour:
-                # lose
-                return -1
-
-        if not outcome or not isinstance(outcome, Outcome):
-            raise TypeError("final_state not type Outcome or None")
+        if not s_final or not isinstance(s_final, Board):
+            raise TypeError("s_final not type Board")
 
         # get init_node so we can tell whos turn it is
         init_node: Node | None = self.tree.get(0, None)
@@ -298,11 +331,11 @@ class MCTS:
 
         # score end state
         colour: Color = init_node.s_colour
-        outcome_score: int = _score_outcome(colour=colour, outcome=outcome)
+        s_final_score: float = score_board(s_final, colour, normalise=True)
 
         # backprop from s_name (expanded/selected node)
         while True:
-            backprop_node.total_score += outcome_score
+            backprop_node.total_score += s_final_score
             backprop_node.num_vists += 1
 
             s_parent = backprop_node.s_parent
@@ -312,34 +345,3 @@ class MCTS:
             backprop_node = self.tree.get(s_parent)
             if backprop_node is None:
                 raise ValueError(f"Node {s_parent} does not exist in tree")
-
-    def choose_move(self) -> Move:
-        start: float = time.time()
-
-        while time.time() - start <= self.time_s:
-            # load node and check
-            selected_s_name: int = self.selection()
-            node: Node | None = self.tree.get(selected_s_name, None)
-            if not node:
-                raise ValueError(f"Node {selected_s_name} does not exist in tree")
-
-            # check if node has an outcome (terminated)
-            # avoid rolling out or expanding
-            outcome = node.state.outcome(claim_draw=True)
-            if outcome is not None:
-                self.backpropagation(selected_s_name, outcome)
-                continue
-
-            # roll out or expand
-            if node.num_vists == 0:
-                outcome: Outcome | None = self.rollout(selected_s_name)
-            else:
-                self.explansion(selected_s_name)
-
-                # select child s_name
-                selected_s_name: int = node.s_children[0]
-                outcome: Outcome | None = self.rollout(selected_s_name)
-
-            self.backpropagation(selected_s_name, outcome)
-
-        return self._select_move()
