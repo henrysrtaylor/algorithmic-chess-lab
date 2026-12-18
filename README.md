@@ -96,8 +96,9 @@ uv sync
 ### Configure a game
 
 Pass a `GameConfig` to `main` in `app/main.py`. Use `None` for a human player
-or a constructed agent with its typed configuration. Defaults are human White
-versus MCTS Black, with the GUI enabled and no move limit.
+or an `AgentSetup` with its typed configuration. `GameConfig()` defaults to human
+White versus Random Black, with the GUI enabled and no move limit. The launcher
+example selects MCTS Black instead.
 
 Minimax uses a typed configuration with defaults of depth 4, pruning enabled,
 and random seed 37:
@@ -134,18 +135,37 @@ different results because the number of completed iterations can vary.
 ```python
 from chesslab.common.gameconfig import GameConfig
 from app.main import main
-from chesslab.agents import MinimaxAgent, RandomAgent
 from chesslab.common.agentconfig import MinimaxConfig, RandomConfig
+from chesslab.common.agentsetup import AgentSetup
 
 main(
     GameConfig(
-        white=MinimaxAgent(MinimaxConfig(depth=3)),
-        black=RandomAgent(RandomConfig(seed=42)),
+        white=AgentSetup("minimax-depth-3", MinimaxConfig(depth=3)),
+        black=AgentSetup("random", RandomConfig(seed=42)),
         max_plies=200,
         use_gui=False,
     )
 )
 ```
+
+`AgentSetup` creates the appropriate fresh agent directly from its config for
+each game. It is shared by the launcher and tournaments; setup IDs must be unique
+within a tournament.
+
+To select a config by name instead of importing its class, use `make_config`:
+
+```python
+from chesslab.common.agentconfig import make_config
+
+parameters = {"time_s": 5, "max_rollout": 10}
+black_config = make_config("mcts", **parameters)
+black_setup = AgentSetup("black_player", black_config)
+```
+
+You can also pass settings directly, e.g. `make_config("minimax", depth=3)`.
+Supported names are `random`, `greedy`, `minimax`, and `mcts`. Omitted settings
+retain their defaults; invalid settings and unknown names raise errors. Tournament
+grids use this same function.
 
 Headless games require two agents. The move limit must be a positive number
 of half-moves, or `None` for no limit. With the GUI enabled, either player can
@@ -158,6 +178,26 @@ uv run python -m app.main
 ```
 
 ## 🛠️ Development
+
+### Tournament core
+
+Parameter grids can be expanded into setups and run sequentially without a GUI:
+
+```python
+from chesslab.tournament import expand_setups, run_tournament
+
+setups = expand_setups({
+    "random": {},
+    "minimax": {"depth": range(1, 3), "pruning": [True, False]},
+}, agent_seed=37)
+
+for result in run_tournament(setups, max_plies=200, tournament_seed=37):
+    print(result)
+```
+
+Each setup plays every other setup once, including configurations of the same
+algorithm. Colours use a separate seeded coin flip; agents and environments are
+fresh for every game. Parameter lists must be nonempty and configurations unique.
 
 Run the configured checks with:
 

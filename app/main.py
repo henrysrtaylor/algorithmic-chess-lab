@@ -1,8 +1,8 @@
 """Application entry point: configure the players and start a game."""
 
 from chesslab import ChessEnv, describe_result, play_game
-from chesslab.agents import MctsAgent
-from chesslab.common.agentconfig import MctsConfig
+from chesslab.common.agentconfig import AgentConfig, make_config
+from chesslab.common.agentsetup import AgentSetup
 from chesslab.common.gameconfig import GameConfig
 
 
@@ -11,8 +11,10 @@ def main(config: GameConfig | None = None) -> None:
         config = GameConfig()
     if not isinstance(config, GameConfig):
         raise TypeError("config must be a GameConfig")
-    white = config.white
-    black = config.black
+    
+    # if white or black is None, this means human
+    white = config.white.create_agent() if config.white is not None else None
+    black = config.black.create_agent() if config.black is not None else None
     env = ChessEnv(max_plies=config.max_plies)
 
     if not config.use_gui:  # headless game
@@ -33,14 +35,22 @@ def main(config: GameConfig | None = None) -> None:
     )
 
 
-mcts_config: MctsConfig = MctsConfig(time_s=5, max_rollout=10)
-mcts_agent: MctsAgent = MctsAgent(mcts_config)
+# None if human
+white_config: AgentConfig | None = None
+black_config: AgentConfig = make_config("mcts", time_s=1, max_rollout=10, seed=37)
 max_plies: int | None = None
 use_gui: bool = True
 
+white_setup: AgentSetup | None = (
+    AgentSetup("black_player", white_config) if white_config is not None else None
+)
+black_setup: AgentSetup | None = (
+    AgentSetup("white_player", black_config) if black_config is not None else None
+)
+
 game_config: GameConfig = GameConfig(
-    white=None,
-    black=mcts_agent,
+    white=white_setup,
+    black=black_setup,
     max_plies=200,
     use_gui=True,
 )

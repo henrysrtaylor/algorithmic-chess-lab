@@ -1,5 +1,6 @@
 """Validated configuration for chess agents."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import isfinite
 
@@ -69,3 +70,20 @@ class GreedyConfig:
     def __post_init__(self) -> None:
         if self.seed is not None and type(self.seed) is not int:
             raise TypeError("seed must be an int or None")
+
+
+type AgentConfig = RandomConfig | GreedyConfig | MinimaxConfig | MctsConfig
+
+_CONFIG_TYPES: dict[str, Callable[..., AgentConfig]] = {
+    "random": RandomConfig,
+    "greedy": GreedyConfig,
+    "minimax": MinimaxConfig,
+    "mcts": MctsConfig,
+}
+
+
+def make_config(algorithm: str, **parameters: int | float | None) -> AgentConfig:
+    """Construct a validated config from an algorithm name and keyword settings."""
+    if algorithm not in _CONFIG_TYPES:
+        raise ValueError(f"Unknown algorithm: {algorithm}")
+    return _CONFIG_TYPES[algorithm](**parameters)

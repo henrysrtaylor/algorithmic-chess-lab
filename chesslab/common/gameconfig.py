@@ -2,22 +2,27 @@
 
 from dataclasses import dataclass, field
 
-from chesslab.agents import Player, RandomAgent
+from chesslab.common.agentconfig import RandomConfig
+from chesslab.common.agentsetup import AgentSetup
+
+
+def _default_black() -> AgentSetup:
+    return AgentSetup("random", RandomConfig())
 
 
 @dataclass
 class GameConfig:
-    """Configured agent instances, or None for a human player."""
+    """Agent setups, or None for a human player."""
 
-    white: Player | None = None
-    black: Player | None = field(default_factory=RandomAgent)
+    white: AgentSetup | None = None
+    black: AgentSetup | None = field(default_factory=_default_black)
     max_plies: int | None = None
     use_gui: bool = True
 
     def __post_init__(self) -> None:
         for name, player in (("white", self.white), ("black", self.black)):
-            if player is not None and not isinstance(player, Player):
-                raise TypeError(f"{name} must be a Player instance or None")
+            if player is not None and not isinstance(player, AgentSetup):
+                raise TypeError(f"{name} must be an AgentSetup or None")
         if not isinstance(self.use_gui, bool):
             raise TypeError("use_gui must be a bool")
         if self.max_plies is not None:
