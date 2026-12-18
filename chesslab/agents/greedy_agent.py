@@ -5,7 +5,7 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.common.config import GreedyConfig
+from chesslab.common.agentconfig import GreedyConfig
 
 # defined piece values and checkmate reward for the greedy evaluation function
 _PIECE_VALUES: dict[chess.PieceType, int] = {

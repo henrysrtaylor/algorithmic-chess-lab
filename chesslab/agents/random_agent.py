@@ -5,7 +5,7 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.common.config import RandomConfig
+from chesslab.common.agentconfig import RandomConfig
 
 
 class RandomAgent(Player):

@@ -1,22 +1,21 @@
 """Application entry point: configure the players and start a game."""
 
-from chesslab.agents import MctsAgent, Player
 from chesslab import ChessEnv, describe_result, play_game
-
-# classes not constructed yet
-WHITE_PLAYER: type[Player] | None = None
-BLACK_PLAYER: type[Player] | None = MctsAgent
-MAX_PLIES: int | None = None
-USE_GUI = True
+from chesslab.agents import MctsAgent
+from chesslab.common.agentconfig import MctsConfig
+from chesslab.common.gameconfig import GameConfig
 
 
-def main() -> None:
-    # constructed classes here
-    white = WHITE_PLAYER() if WHITE_PLAYER is not None else None
-    black = BLACK_PLAYER() if BLACK_PLAYER is not None else None
-    env = ChessEnv(max_plies=MAX_PLIES)
+def main(config: GameConfig | None = None) -> None:
+    if config is None:
+        config = GameConfig()
+    if not isinstance(config, GameConfig):
+        raise TypeError("config must be a GameConfig")
+    white = config.white
+    black = config.black
+    env = ChessEnv(max_plies=config.max_plies)
 
-    if not USE_GUI:  # headless game
+    if not config.use_gui:  # headless game
         if white is None or black is None:
             raise ValueError("Headless games require two agent players")
         board = play_game(white, black, env)
@@ -34,5 +33,17 @@ def main() -> None:
     )
 
 
+mcts_config: MctsConfig = MctsConfig(time_s=5, max_rollout=10)
+mcts_agent: MctsAgent = MctsAgent(mcts_config)
+max_plies: int | None = None
+use_gui: bool = True
+
+game_config: GameConfig = GameConfig(
+    white=None,
+    black=mcts_agent,
+    max_plies=200,
+    use_gui=True,
+)
+
 if __name__ == "__main__":
-    main()
+    main(game_config)

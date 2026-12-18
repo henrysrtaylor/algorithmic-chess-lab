@@ -5,7 +5,7 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.common.config import MinimaxConfig
+from chesslab.common.agentconfig import MinimaxConfig
 from chesslab.common.scoring import score_minimax
 
 

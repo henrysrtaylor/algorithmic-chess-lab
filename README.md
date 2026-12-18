@@ -95,22 +95,21 @@ uv sync
 
 ### Configure a game
 
-Edit the player and game constants at the top of `chesslab/main.py`. Use
-`None` for a human player or an imported agent class such as `RandomAgent`.
-Import any other agent class you want to select.
+Pass a `GameConfig` to `main` in `app/main.py`. Use `None` for a human player
+or a constructed agent with its typed configuration. Defaults are human White
+versus MCTS Black, with the GUI enabled and no move limit.
 
 Minimax uses a typed configuration with defaults of depth 4, pruning enabled,
 and no fixed random seed:
 
 ```python
 from chesslab.agents import MinimaxAgent
-from chesslab.common.config import MinimaxConfig
+from chesslab.common.agentconfig import MinimaxConfig
 
 agent = MinimaxAgent(MinimaxConfig(depth=3, pruning=True, seed=42))
 ```
 
-Calling `MinimaxAgent()` uses the defaults, including when selected through the
-player constants below. Custom configuration replaces the old constructor
+Calling `MinimaxAgent()` uses the defaults. Custom configuration replaces the old constructor
 arguments; for example, use `MinimaxAgent(MinimaxConfig(depth=3))` instead of
 `MinimaxAgent(depth=3)`. The seed initializes the agent's random generator;
 current minimax move selection is deterministic and does not use it.
@@ -119,7 +118,7 @@ The other agents also accept typed configurations:
 
 ```python
 from chesslab.agents import GreedyAgent, MctsAgent, RandomAgent
-from chesslab.common.config import GreedyConfig, MctsConfig, RandomConfig
+from chesslab.common.agentconfig import GreedyConfig, MctsConfig, RandomConfig
 
 mcts = MctsAgent(MctsConfig(time_s=5, max_rollout=10, exploration_parameter=0.5))
 random_agent = RandomAgent(RandomConfig(seed=42))
@@ -127,16 +126,29 @@ greedy = GreedyAgent(GreedyConfig(seed=42))
 ```
 
 ```python
-WHITE_PLAYER = None
-BLACK_PLAYER = RandomAgent
-MAX_PLIES = None
-USE_GUI = True
+from chesslab.common.gameconfig import GameConfig
+from app.main import main
+from chesslab.agents import MinimaxAgent, RandomAgent
+from chesslab.common.agentconfig import MinimaxConfig, RandomConfig
+
+main(
+    GameConfig(
+        white=MinimaxAgent(MinimaxConfig(depth=3)),
+        black=RandomAgent(RandomConfig(seed=42)),
+        max_plies=200,
+        use_gui=False,
+    )
+)
 ```
 
-Then start the game:
+Headless games require two agents. The move limit must be a positive number
+of half-moves, or `None` for no limit. With the GUI enabled, either player can
+be `None` for human control.
+
+To start the default GUI game from the project root:
 
 ```powershell
-uv run python -m chesslab.main
+uv run python -m app.main
 ```
 
 ## 🛠️ Development

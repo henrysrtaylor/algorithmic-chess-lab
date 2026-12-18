@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from chess import Board, Move
 
 from chesslab.agents.base import Player
-from chesslab.common.config import MctsConfig
+from chesslab.common.agentconfig import MctsConfig
 from chesslab.common.scoring import score_mcts
 
 if TYPE_CHECKING:
