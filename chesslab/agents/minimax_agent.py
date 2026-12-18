@@ -36,7 +36,7 @@ class MinimaxAgent(Player):
         """Recursive minimax search using push/pop to avoid board copies.
         Colour the same as utility from perspective of Max player.
         """
-        if depth == 0 or board.is_game_over(claim_draw=True):
+        if depth == 0 or board.is_game_over():
             return self._evaluate(board, colour, depth), None
 
         legal_moves = list(board.legal_moves)

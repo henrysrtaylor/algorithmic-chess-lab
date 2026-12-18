@@ -106,6 +106,7 @@ class MCTS:
         self.max_rollout: int = max_rollout
         self.exploration_parameter: float = exploration_parameter
         self.tree: dict[int, Node] = {}
+        self.colour: Color = init_state.turn  # get init state colour
 
         # set up init node and tree
         init_node: Node = Node(
@@ -182,14 +183,17 @@ class MCTS:
         while time.time() - start <= self.time_s:
             # load node and check
             selected_s_name: int = self.selection()
+            
+            # 
             selected_node: Node | None = self.tree.get(selected_s_name, None)
             if not selected_node:
                 raise ValueError(f"Node {selected_s_name} does not exist in tree")
-
+            # 
+            
             # check if node has an outcome (terminated)
             # avoid rolling out or expanding
             s_final: Board = selected_node.state
-            if s_final.outcome(claim_draw=True) is not None:
+            if s_final.outcome() is not None:
                 self.backpropagation(selected_s_name, s_final)
                 continue
 
@@ -212,10 +216,10 @@ class MCTS:
         s_name is its ID.
         """
         # get candidate node from tree
-        S_NAME: int = 0  # get base state as we always select from here
-        candidate_node: Node | None = self.tree.get(S_NAME, None)
+        # get base state as we always select from here
+        candidate_node: Node | None = self.tree.get(0, None)
         if not candidate_node:
-            raise ValueError(f"Node {S_NAME} does not exist in tree")
+            raise ValueError(f"Node {0} does not exist in tree")
 
         # while no leaf node exists
         # choose child which max UCB1
@@ -232,8 +236,8 @@ class MCTS:
 
                 # adversial UCB - flipping values
                 # read _ucb1 docstring
-                root_colour = self.tree[0].s_colour
-                same_player = candidate_node.s_colour == root_colour
+                root_colour: Color = self.colour
+                same_player: bool = candidate_node.s_colour == root_colour
 
                 value = child_node.total_score
                 if not same_player:
@@ -270,19 +274,17 @@ class MCTS:
         game_state: Board = selected_node.state.copy()
 
         ply_count: int = 0
-        end_rollout: bool = (
-                game_state.is_game_over(claim_draw=True) or
+        while True:
+            if (
+                game_state.is_game_over() or
                 ply_count >= self.max_rollout
-            )
-        while not end_rollout:
+            ):
+                break
+            
             move = random.choice(list(game_state.legal_moves))
             game_state.push(move)
             
             ply_count+=1
-            end_rollout = (
-                game_state.is_game_over(claim_draw=True) or
-                ply_count >= self.max_rollout
-            )
 
         # return outcome
         return game_state
@@ -319,18 +321,13 @@ class MCTS:
         if not s_final or not isinstance(s_final, Board):
             raise TypeError("s_final not type Board")
 
-        # get init_node so we can tell whos turn it is
-        init_node: Node | None = self.tree.get(0, None)
-        if not init_node:
-            raise ValueError(f"Node {0} does not exist in tree")
-
         # backprop node to backprop from it
         backprop_node: Node | None = self.tree.get(s_name, None)
         if not backprop_node:
             raise ValueError(f"Node {s_name} does not exist in tree")
 
         # score end state
-        colour: Color = init_node.s_colour
+        colour: Color = self.colour
         s_final_score: float = score_board(s_final, colour, normalise=True)
 
         # backprop from s_name (expanded/selected node)

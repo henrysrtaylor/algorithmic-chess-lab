@@ -155,7 +155,7 @@ def score_board(
     normalise: bool = False,
 ) -> float:
     """Score for colour; depth rewards faster mates, normalise bounds MCTS rewards."""
-    outcome = board.outcome(claim_draw=True)
+    outcome = board.outcome()
             
     if outcome is not None:
         if outcome.winner is None:
