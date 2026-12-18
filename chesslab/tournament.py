@@ -184,12 +184,13 @@ def save_tournament(
     tournament_seed: int = 37,
     output_root: Path | None = None,
 ) -> Path:
-    """Save each game immediately to eval/<local timestamp>/trace.csv."""
+    """Save each game's trace and final win counts in eval/<local timestamp>/."""
     _validate_tournament(setups, max_plies, tournament_seed)
     if output_root is None:
         output_root = Path(__file__).resolve().parent.parent / "eval"
     run_directory = output_root / datetime.now().strftime("%d_%m_%Y_%H_%M")
     run_directory.mkdir(parents=True, exist_ok=False)
+    wins = {setup.setup_id: 0 for setup in setups}
 
     fields = [
         "game_id",
@@ -243,8 +244,22 @@ def save_tournament(
                 setups, max_plies=max_plies, tournament_seed=tournament_seed
             ):
                 write_game(game)
+                if game.result == "1-0":
+                    wins[game.white.setup_id] += 1
+                elif game.result == "0-1":
+                    wins[game.black.setup_id] += 1
         except TournamentGameError as error:
             write_game(error.result)
             raise
+
+    most_wins = max(wins.values())
+    winners = [
+        setup_id
+        for setup_id, count in wins.items()
+        if count == most_wins and count > 0
+    ]
+    summary = {"wins": wins, "winners": winners}
+    with (run_directory / "aggregate.json").open("x", encoding="utf-8") as file:
+        json.dump(summary, file, indent=2)
 
     return run_directory

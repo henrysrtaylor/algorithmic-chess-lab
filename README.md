@@ -215,7 +215,10 @@ agent seeds), tournament seed, move limit, result, termination, half-move count,
 elapsed seconds, and any game error. Configs are JSON within CSV cells.
 Move-limit finishes remain unfinished (`*`), not draws. If a game fails, its
 error row is saved and the exception is raised, stopping the tournament while
-preserving earlier rows. `aggregate.json` will be added in the next step.
+preserving earlier rows. On successful completion, `aggregate.json` saves win
+counts per setup and the setup IDs with the most wins, preserving ties. If nobody
+wins, the winners list is empty. Draws and unfinished games do not add wins.
+A failed tournament does not write an aggregate; full configs remain in the CSV.
 Generated results are ignored by Git.
 
 Run the configured checks with:
