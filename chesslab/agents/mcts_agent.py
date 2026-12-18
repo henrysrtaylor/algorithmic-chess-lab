@@ -22,12 +22,12 @@ class MctsAgent(Player):
     def __init__(
         self,
         time_s: int = 5,
-        max_rollout: int = 10,
-        exploration_parameter: int = 2
+        max_rollout: int = 4,
+        exploration_parameter: float = 2
     ) -> None:
         self.time_s: int = time_s
         self.max_rollout: int = max_rollout
-        self.exploration_parameter: int = exploration_parameter
+        self.exploration_parameter: float = exploration_parameter
 
     def choose_move(self, board: Board) -> Move:
         mcts: MCTS = MCTS(
@@ -94,7 +94,7 @@ class MCTS:
         init_state: Board,
         time_s: int,
         max_rollout: int,
-        exploration_parameter: int,
+        exploration_parameter: float,
     ) -> None:
         if not isinstance(time_s, int):
             raise TypeError(f"{time_s} not type int")
@@ -104,7 +104,7 @@ class MCTS:
         self.s_num_counter: int = 0
         self.time_s: int = time_s
         self.max_rollout: int = max_rollout
-        self.exploration_parameter: int = exploration_parameter
+        self.exploration_parameter: float = exploration_parameter
         self.tree: dict[int, Node] = {}
 
         # set up init node and tree
