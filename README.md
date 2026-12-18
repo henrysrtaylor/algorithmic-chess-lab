@@ -24,7 +24,6 @@ Ideas for future exploration; not currently planned.
 
 - a few tests
 - More agents (LLM, VLA model, Decision model)
-- Parameters or config for each agent type
 - Script to run multiple games and record results
 - AlphaGo implimentation based on mcts with policy and reward network.
 - Minimax Enhancements: Move ordering
@@ -99,6 +98,33 @@ uv sync
 Edit the player and game constants at the top of `chesslab/main.py`. Use
 `None` for a human player or an imported agent class such as `RandomAgent`.
 Import any other agent class you want to select.
+
+Minimax uses a typed configuration with defaults of depth 4, pruning enabled,
+and no fixed random seed:
+
+```python
+from chesslab.agents import MinimaxAgent
+from chesslab.common.config import MinimaxConfig
+
+agent = MinimaxAgent(MinimaxConfig(depth=3, pruning=True, seed=42))
+```
+
+Calling `MinimaxAgent()` uses the defaults, including when selected through the
+player constants below. Custom configuration replaces the old constructor
+arguments; for example, use `MinimaxAgent(MinimaxConfig(depth=3))` instead of
+`MinimaxAgent(depth=3)`. The seed initializes the agent's random generator;
+current minimax move selection is deterministic and does not use it.
+
+The other agents also accept typed configurations:
+
+```python
+from chesslab.agents import GreedyAgent, MctsAgent, RandomAgent
+from chesslab.common.config import GreedyConfig, MctsConfig, RandomConfig
+
+mcts = MctsAgent(MctsConfig(time_s=5, max_rollout=10, exploration_parameter=0.5))
+random_agent = RandomAgent(RandomConfig(seed=42))
+greedy = GreedyAgent(GreedyConfig(seed=42))
+```
 
 ```python
 WHITE_PLAYER = None

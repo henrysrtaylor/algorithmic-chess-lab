@@ -5,7 +5,8 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_minimax
+from chesslab.common.config import MinimaxConfig
+from chesslab.common.scoring import score_minimax
 
 
 class MinimaxAgent(Player):
@@ -13,13 +14,15 @@ class MinimaxAgent(Player):
 
     name = "Minimax"
 
-    def __init__(
-        self, depth: int = 4, pruning: bool = True, seed: int | None = None
-    ) -> None:
-        assert isinstance(depth, int) and depth > 0, "Depth must be a positive integer."
-        self.depth = depth
-        self.rng = random.Random(seed)
-        self.pruning = pruning
+    def __init__(self, agent_config: MinimaxConfig | None = None) -> None:
+        if agent_config is None:
+            agent_config = MinimaxConfig()
+        if not isinstance(agent_config, MinimaxConfig):
+            raise TypeError("agent_config must be a MinimaxConfig")
+
+        self.depth = agent_config.depth
+        self.rng = random.Random(agent_config.seed)
+        self.pruning = agent_config.pruning
 
     def _evaluate(
         self, board: chess.Board, colour: chess.Color, depth: int | None

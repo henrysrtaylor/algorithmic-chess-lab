@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING
 from chess import Board, Move
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_mcts
+from chesslab.common.config import MctsConfig
+from chesslab.common.scoring import score_mcts
 
 if TYPE_CHECKING:
     from chess import Color, Outcome
@@ -19,12 +20,15 @@ class MctsAgent(Player):
 
     name = "MCTS"
 
-    def __init__(
-        self, time_s: int = 5, max_rollout: int = 10, exploration_parameter: float = 2
-    ) -> None:
-        self.time_s: int = time_s
-        self.max_rollout: int = max_rollout
-        self.exploration_parameter: float = exploration_parameter
+    def __init__(self, agent_config: MctsConfig | None = None) -> None:
+        if agent_config is None:
+            agent_config = MctsConfig()
+        if not isinstance(agent_config, MctsConfig):
+            raise TypeError("agent_config must be a MctsConfig")
+
+        self.time_s: int = agent_config.time_s
+        self.max_rollout: int = agent_config.max_rollout
+        self.exploration_parameter: float = agent_config.exploration_parameter
 
     def choose_move(self, board: Board) -> Move:
         mcts: MCTS = MCTS(
