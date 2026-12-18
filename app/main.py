@@ -1,8 +1,7 @@
 """Application entry point: configure the players and start a game."""
 
 from chesslab.agents import MctsAgent, Player
-from chesslab.env import ChessEnv
-from chesslab.game import describe_result, play_game
+from chesslab import ChessEnv, describe_result, play_game
 
 # classes not constructed yet
 WHITE_PLAYER: type[Player] | None = None
@@ -23,7 +22,7 @@ def main() -> None:
         board = play_game(white, black, env)
     else:
         # Imported here so headless runs don't load pygame at all.
-        from chesslab.gui import ChessWindow
+        from chesslab import ChessWindow
 
         board = ChessWindow(white, black, env).run()
 
