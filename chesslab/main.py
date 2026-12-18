@@ -1,12 +1,12 @@
 """Application entry point: configure the players and start a game."""
 
-from chesslab.agents import MinimaxAgent, Player
+from chesslab.agents import MctsAgent, Player
 from chesslab.env import ChessEnv
 from chesslab.game import describe_result, play_game
 
 # classes not constructed yet
 WHITE_PLAYER: type[Player] | None = None
-BLACK_PLAYER: type[Player] | None = MinimaxAgent
+BLACK_PLAYER: type[Player] | None = MctsAgent
 MAX_PLIES: int | None = None
 USE_GUI = True
 

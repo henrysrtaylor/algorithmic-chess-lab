@@ -18,13 +18,17 @@ human-versus-agent play, and custom agent implementations.
 - Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
 - Enhancements: Minimax (alpha beta pruning)
 
-## 📈 Future Roadmap
+## 💡 Potential Improvements
 
-- More agents (MCTS, LLM)
+Ideas for future exploration; not currently planned.
+
+- a few tests
+- More agents (LLM, VLA model, Decision model)
 - Parameters or config for each agent type
 - Script to run multiple games and record results
+- AlphaGo implimentation based on mcts with policy and reward network.
 - Minimax Enhancements: Move ordering
-- Advanced: AlphaGo
+- MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
 
 ## 📂 Project Structure
 
