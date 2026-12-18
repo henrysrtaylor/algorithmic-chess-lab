@@ -23,12 +23,12 @@ human-versus-agent play, and custom agent implementations.
 Ideas for future exploration; not currently planned.
 
 - a few tests
-- More agents (LLM)
+- More agents (LLM, VLA model, Decision model)
 - Parameters or config for each agent type
 - Script to run multiple games and record results
-- AlphaGo implimentation with policy and reward network.
+- AlphaGo implimentation based on mcts with policy and reward network.
 - Minimax Enhancements: Move ordering
-- MCTS Enhancements: hyperparameter tweaking, efficiency improvements, scoring improvements, code efficency, reduce search space, less exploration
+- MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
 
 ## 📂 Project Structure
 

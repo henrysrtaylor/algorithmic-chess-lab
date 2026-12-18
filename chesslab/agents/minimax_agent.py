@@ -5,7 +5,8 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_board
+from chesslab.agents.scoring import score_minimax
+
 
 class MinimaxAgent(Player):
     """Minimax chess playing agent."""
@@ -20,9 +21,11 @@ class MinimaxAgent(Player):
         self.rng = random.Random(seed)
         self.pruning = pruning
 
-    def _evaluate(self, board: chess.Board, colour: chess.Color, depth: int | None) -> float:
+    def _evaluate(
+        self, board: chess.Board, colour: chess.Color, depth: int | None
+    ) -> float:
         """Evaluate the board from the perspective of the given colour."""
-        return score_board(board, colour, depth=depth)
+        return score_minimax(board, colour, depth=depth)
 
     def minimax(
         self,

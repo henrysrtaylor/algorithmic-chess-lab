@@ -3,11 +3,16 @@
 Used in Minimax and MCTS (currently)
 """
 
+from typing import TYPE_CHECKING
+
 import chess
+
+if TYPE_CHECKING:
+    from chess import Outcome
+
 
 # Defined piece values and checkmate reward for the minimax evaluation function
 _CHECKMATE_REWARD = 10_000  # Far above any material swing so mate always dominates
-_DRAW = 0
 
 _PIECE_VALUES: dict[chess.PieceType, int] = {
     chess.PAWN: 100,
@@ -107,7 +112,6 @@ _DOUBLED_PAWN_PENALTY = 15
 _ISOLATED_PAWN_PENALTY = 10
 
 
-
 def _castling_score(board: chess.Board, colour: chess.Color) -> int:
     """Reward a castled king, penalise losing castling rights without castling."""
     if board.has_castling_rights(colour):
@@ -147,26 +151,8 @@ def normalise_score(value: float) -> float:
     return value / (abs(value) + 1000)
 
 
-def score_board(
-    board: chess.Board, 
-    colour: chess.Color, 
-    *,
-    depth: int | None = None,
-    normalise: bool = False,
-) -> float:
-    """Score for colour; depth rewards faster mates, normalise bounds MCTS rewards."""
-    outcome = board.outcome()
-            
-    if outcome is not None:
-        if outcome.winner is None:
-            return 0  # Draw
-        if normalise:  # for mcts. Bounded rewards
-            return 1.0 if outcome.winner == colour else -1.0
-        # for minimax
-        mate_reward: float = _CHECKMATE_REWARD + depth if depth else _CHECKMATE_REWARD
-        mate_reward = mate_reward if outcome.winner == colour else -mate_reward
-        return mate_reward
-
+def score_ongoing_board(board: chess.Board, colour: chess.Color) -> float:
+    """Evaluate an ongoing position for colour without checking its outcome."""
     # Material evaluation
     own_material = sum(
         value * len(board.pieces(piece_type, colour))
@@ -186,15 +172,39 @@ def score_board(
     pawn_structure = _pawn_structure_score(board, colour) - _pawn_structure_score(
         board, not colour
     )
-    
+
     score: float = (
-        own_material
-        - opponent_material
-        + positional_reward
-        + castling
-        + pawn_structure
+        own_material - opponent_material + positional_reward + castling + pawn_structure
     )
-    
-    if normalise:
-        return normalise_score(score)
+
     return score
+
+
+def score_mcts(
+    board: chess.Board,
+    colour: chess.Color,
+    *,
+    outcome: Outcome | None,
+) -> float:
+    """Use a supplied outcome (None means checked and ongoing), without rechecking."""
+    if outcome is not None:
+        if outcome.winner is None:
+            return 0.0
+        return 1.0 if outcome.winner == colour else -1.0
+    return normalise_score(score_ongoing_board(board, colour))
+
+
+def score_minimax(
+    board: chess.Board,
+    colour: chess.Color,
+    *,
+    depth: int | None = None,
+) -> float:
+    """Return raw evaluation, checking terminal results and preferring faster mates."""
+    outcome = board.outcome()
+    if outcome is not None:
+        if outcome.winner is None:
+            return 0.0
+        mate_reward = _CHECKMATE_REWARD + (depth if depth is not None else 0)
+        return mate_reward if outcome.winner == colour else -mate_reward
+    return score_ongoing_board(board, colour)

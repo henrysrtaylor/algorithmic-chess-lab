@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING
 from chess import Board, Move
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_board
+from chesslab.agents.scoring import score_mcts
 
 if TYPE_CHECKING:
-    from chess import Color
+    from chess import Color, Outcome
 
 
 class MctsAgent(Player):
@@ -20,10 +20,7 @@ class MctsAgent(Player):
     name = "MCTS"
 
     def __init__(
-        self,
-        time_s: int = 5,
-        max_rollout: int = 4,
-        exploration_parameter: float = 2
+        self, time_s: int = 5, max_rollout: int = 10, exploration_parameter: float = 2
     ) -> None:
         self.time_s: int = time_s
         self.max_rollout: int = max_rollout
@@ -130,11 +127,11 @@ class MCTS:
         num_visits: int,
     ) -> float:
         """ucb1 algorithm for exploration/exploitaion
-        
-        Adversial ucb1 for selection only. Flips direction of score to 
-            represent more realistic moves each player would make. 
-        Zero sum game so black may want to max while white min the score. 
-        Selection only. Backprop is from root players perspective and 
+
+        Adversial ucb1 for selection only. Flips direction of score to
+            represent more realistic moves each player would make.
+        Zero sum game so black may want to max while white min the score.
+        Selection only. Backprop is from root players perspective and
             tries to max their score.
 
         UCB1:=
@@ -166,7 +163,7 @@ class MCTS:
             # ie no data, then skip
             if child_node.num_vists == 0:
                 continue
-            
+
             c_score = child_node.total_score / child_node.num_vists
             if c_score > best_score:
                 best_score = c_score
@@ -184,25 +181,26 @@ class MCTS:
         while time.time() - start <= self.time_s:
             # load node and check
             selected_node: Node = self.selection()
-            
+
             # check if node has an outcome (terminated)
             # avoid rolling out or expanding
             s_final: Board = selected_node.state
-            if selected_node.state.outcome() is not None:
-                score: float = score_board(s_final, colour)
+            outcome: Outcome | None = s_final.outcome()
+            if outcome is not None:
+                score: float = score_mcts(s_final, colour, outcome=outcome)
                 self.backpropagation(selected_node, score)
                 continue
 
             # roll out or expand
             if selected_node.num_vists == 0:
-                s_final: Board = self.rollout(selected_node)
-                score: float = score_board(s_final, colour)
+                score: float = self.rollout(selected_node, outcome=outcome)
             else:
                 # selected node becomes new child node
-                selected_node = self.explansion(selected_node)
-
-                s_final: Board = self.rollout(selected_node)
-                score: float = score_board(s_final, colour)
+                selected_node: Node = self.explansion(selected_node)
+                score: float = self.rollout(
+                    selected_node,
+                    outcome=selected_node.state.outcome(),
+                )
 
             self.backpropagation(selected_node, score)
 
@@ -261,27 +259,28 @@ class MCTS:
         # if candidate node is leaf node, select
         return candidate_node
 
-    def rollout(self, selected_node: Node) -> Board:
-        """Rollout play from given s_name node."""
-        
+    def rollout(
+        self,
+        selected_node: Node,
+        *,
+        outcome: Outcome | None,
+    ) -> float:
+        """Roll out and score, reusing the supplied starting position's outcome."""
         # don't modify state associated with node
         game_state: Board = selected_node.state.copy()
 
         ply_count: int = 0
-        while True:
-            if (
-                game_state.is_game_over() or
-                ply_count >= self.max_rollout
-            ):
-                break
-            
+        while outcome is None and ply_count < self.max_rollout:
             move = random.choice(list(game_state.legal_moves))
             game_state.push(move)
-            
-            ply_count+=1
+            ply_count += 1
+            outcome = game_state.outcome()
 
-        # return outcome
-        return game_state
+        return score_mcts(
+            game_state,
+            self.colour,
+            outcome=outcome,
+        )
 
     def explansion(self, selected_node: Node) -> Node:
         """
@@ -290,7 +289,7 @@ class MCTS:
         """
         if not selected_node.legal_moves:
             raise ValueError("Cannot expand a node with no legal moves")
-        
+
         s_name: int = selected_node.s_name
         for legal_move in selected_node.legal_moves.copy():
             child_state = selected_node.state.copy()
@@ -308,14 +307,14 @@ class MCTS:
             )
             # append to tree and increase s_num_counter
             self._append_node_tree(node=child_node)
-        
-        # return last child node to start with 
+
+        # return last child node to start with
         # could be random or first
         return self.tree[selected_node.s_children[0]]
 
     def backpropagation(self, backprop_node: Node, final_score: float) -> None:
         """Backpropagate normalized root-player scores and visits from s_name."""
-        
+
         # backprop from node (expanded/selected node)
         while True:
             backprop_node.total_score += final_score
