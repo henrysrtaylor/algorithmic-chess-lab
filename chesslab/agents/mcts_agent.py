@@ -29,6 +29,7 @@ class MctsAgent(Player):
         self.time_s: int = agent_config.time_s
         self.max_rollout: int = agent_config.max_rollout
         self.exploration_parameter: float = agent_config.exploration_parameter
+        self.rng = random.Random(agent_config.seed)
 
     def choose_move(self, board: Board) -> Move:
         mcts: MCTS = MCTS(
@@ -36,6 +37,7 @@ class MctsAgent(Player):
             time_s=self.time_s,
             max_rollout=self.max_rollout,
             exploration_parameter=self.exploration_parameter,
+            rng=self.rng,
         )
         move: Move | None = mcts.choose_move()
         return move
@@ -96,6 +98,7 @@ class MCTS:
         time_s: int,
         max_rollout: int,
         exploration_parameter: float,
+        rng: random.Random | None = None,
     ) -> None:
         if not isinstance(time_s, int):
             raise TypeError(f"{time_s} not type int")
@@ -106,6 +109,7 @@ class MCTS:
         self.time_s: int = time_s
         self.max_rollout: int = max_rollout
         self.exploration_parameter: float = exploration_parameter
+        self.rng = rng if rng is not None else random.Random(MctsConfig().seed)
         self.tree: dict[int, Node] = {}
         self.colour: Color = init_state.turn  # get init state colour
 
@@ -157,7 +161,7 @@ class MCTS:
             raise ValueError(f"Node {S_NAME} does not exist in tree")
 
         best_score: float = -inf
-        best_move: Move | None = random.choice(candidate_node.legal_moves)
+        best_move: Move | None = self.rng.choice(candidate_node.legal_moves)
         for c_name in candidate_node.s_children:
             child_node: Node | None = self.tree.get(c_name, None)
             if not child_node:
@@ -174,7 +178,7 @@ class MCTS:
                 best_move = child_node.p_action
 
         if best_move is None:
-            return random.choice(candidate_node.legal_moves)
+            return self.rng.choice(candidate_node.legal_moves)
 
         return best_move
 
@@ -275,7 +279,7 @@ class MCTS:
 
         ply_count: int = 0
         while outcome is None and ply_count < self.max_rollout:
-            move = random.choice(list(game_state.legal_moves))
+            move = self.rng.choice(list(game_state.legal_moves))
             game_state.push(move)
             ply_count += 1
             outcome = game_state.outcome()

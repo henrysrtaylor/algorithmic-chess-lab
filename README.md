@@ -100,7 +100,7 @@ or a constructed agent with its typed configuration. Defaults are human White
 versus MCTS Black, with the GUI enabled and no move limit.
 
 Minimax uses a typed configuration with defaults of depth 4, pruning enabled,
-and no fixed random seed:
+and random seed 37:
 
 ```python
 from chesslab.agents import MinimaxAgent
@@ -120,10 +120,16 @@ The other agents also accept typed configurations:
 from chesslab.agents import GreedyAgent, MctsAgent, RandomAgent
 from chesslab.common.agentconfig import GreedyConfig, MctsConfig, RandomConfig
 
-mcts = MctsAgent(MctsConfig(time_s=5, max_rollout=10, exploration_parameter=0.5))
+mcts = MctsAgent(MctsConfig(time_s=5, max_rollout=10, exploration_parameter=0.5, seed=42))
 random_agent = RandomAgent(RandomConfig(seed=42))
 greedy = GreedyAgent(GreedyConfig(seed=42))
 ```
+
+MCTS uses its own random generator, shared across its move searches, with an
+optional seed (default `37`; pass `None` for an unfixed seed). All agent configs
+default to seed 37. A seed reproduces random choices for the same
+search history and iteration count; wall-clock budgets can still produce
+different results because the number of completed iterations can vary.
 
 ```python
 from chesslab.common.gameconfig import GameConfig
