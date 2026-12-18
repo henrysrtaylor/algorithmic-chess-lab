@@ -199,6 +199,25 @@ Each setup plays every other setup once, including configurations of the same
 algorithm. Colours use a separate seeded coin flip; agents and environments are
 fresh for every game. Parameter lists must be nonempty and configurations unique.
 
+To save a trace instead of consuming results yourself:
+
+```python
+from chesslab.tournament import save_tournament
+
+run_directory = save_tournament(setups, max_plies=200, tournament_seed=37)
+print(run_directory)
+```
+
+This creates `eval/dd_mm_yyyy_hh_mm/trace.csv` in the repository, using local time.
+An existing run directory is never overwritten. Each row is flushed after its
+game and includes both setup IDs, algorithm names, complete configs (including
+agent seeds), tournament seed, move limit, result, termination, half-move count,
+elapsed seconds, and any game error. Configs are JSON within CSV cells.
+Move-limit finishes remain unfinished (`*`), not draws. If a game fails, its
+error row is saved and the exception is raised, stopping the tournament while
+preserving earlier rows. `aggregate.json` will be added in the next step.
+Generated results are ignored by Git.
+
 Run the configured checks with:
 
 ```powershell

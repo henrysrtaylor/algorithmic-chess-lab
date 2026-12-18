@@ -33,3 +33,7 @@ dist/
 
 # Test artifacts
 .coverage
+
+# Local tournament results
+/eval/*
+!/eval/.gitkeep

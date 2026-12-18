@@ -1,9 +1,24 @@
-"""Parameter sweeps and sequential, headless tournament games."""
+"""Parameter sweeps and sequential, headless tournament games.
 
+save_tournament(setups, ...)
+    │
+    ├─ Creates the output folder and CSV
+    │
+    └─ Loops over run_tournament(...)
+           ├─ Plays one game
+           ├─ Yields its result → saved to CSV
+           ├─ Plays the next game
+           └─ Repeats until all pairs have played
+"""
+
+import csv
+import json
 import random
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime
 from itertools import combinations, product
+from pathlib import Path
 from time import perf_counter
 
 from chesslab.common.agentconfig import AgentConfig, make_config
@@ -23,6 +38,15 @@ class GameResult:
     termination: str
     plies: int
     elapsed_seconds: float
+    error: str = ""
+
+
+class TournamentGameError(RuntimeError):
+    """A failed game with the pairing details needed to save its trace."""
+
+    def __init__(self, result: GameResult) -> None:
+        self.result = result
+        super().__init__(f"Game {result.game_id} failed: {result.error}")
 
 
 def expand_setups(
@@ -78,13 +102,11 @@ def expand_setups(
     return setups
 
 
-def run_tournament(
+def _validate_tournament(
     setups: list[AgentSetup],
-    *,
     max_plies: int,
-    tournament_seed: int = 37,
-) -> Iterator[GameResult]:
-    """Play each pair once, yielding results immediately for saving."""
+    tournament_seed: int,
+) -> None:
     if type(max_plies) is not int:
         raise TypeError("max_plies must be an int")
     if max_plies <= 0:
@@ -96,6 +118,15 @@ def run_tournament(
     if len({setup.setup_id for setup in setups}) != len(setups):
         raise ValueError("Setup IDs must be unique")
 
+
+def run_tournament(
+    setups: list[AgentSetup],
+    *,
+    max_plies: int,
+    tournament_seed: int = 37,
+) -> Iterator[GameResult]:
+    """Play each pair once, yielding results immediately for saving."""
+    _validate_tournament(setups, max_plies, tournament_seed)
     rng = random.Random(tournament_seed)
     # combinations produces unique pairs of setups
     for game_id, (first, second) in enumerate(combinations(setups, 2), start=1):
@@ -105,12 +136,24 @@ def run_tournament(
         else:
             white, black = second, first
 
-        white_agent = white.create_agent()
-        black_agent = black.create_agent()
         env = ChessEnv(max_plies=max_plies)
-
         start = perf_counter()
-        board = play_game(white_agent, black_agent, env)
+        try:
+            white_agent = white.create_agent()
+            black_agent = black.create_agent()
+            board = play_game(white_agent, black_agent, env)
+        except Exception as error:
+            failed_game = GameResult(
+                game_id=game_id,
+                white=white,
+                black=black,
+                result="error",
+                termination="error",
+                plies=env.board.ply(),
+                elapsed_seconds=perf_counter() - start,
+                error=f"{type(error).__name__}: {error}",
+            )
+            raise TournamentGameError(failed_game) from error
         elapsed = perf_counter() - start
 
         outcome = board.outcome()
@@ -132,3 +175,76 @@ def run_tournament(
             plies=board.ply(),
             elapsed_seconds=elapsed,
         )
+
+
+def save_tournament(
+    setups: list[AgentSetup],
+    *,
+    max_plies: int,
+    tournament_seed: int = 37,
+    output_root: Path | None = None,
+) -> Path:
+    """Save each game immediately to eval/<local timestamp>/trace.csv."""
+    _validate_tournament(setups, max_plies, tournament_seed)
+    if output_root is None:
+        output_root = Path(__file__).resolve().parent.parent / "eval"
+    run_directory = output_root / datetime.now().strftime("%d_%m_%Y_%H_%M")
+    run_directory.mkdir(parents=True, exist_ok=False)
+
+    fields = [
+        "game_id",
+        "white_algorithm",
+        "white_setup_id",
+        "white_config",
+        "black_algorithm",
+        "black_setup_id",
+        "black_config",
+        "tournament_seed",
+        "max_plies",
+        "result",
+        "termination",
+        "plies",
+        "elapsed_seconds",
+        "error",
+    ]
+    # "x" means create a new file, but fail if it already exists.
+    with (run_directory / "trace.csv").open("x", newline="", encoding="utf-8") as trace:
+        writer = csv.DictWriter(trace, fieldnames=fields)
+        writer.writeheader()
+        trace.flush()
+
+        def write_game(game: GameResult) -> None:
+            writer.writerow(
+                {
+                    "game_id": game.game_id,
+                    "white_algorithm": type(game.white.config).__name__.removesuffix(
+                        "Config"
+                    ).lower(),
+                    "white_setup_id": game.white.setup_id,
+                    "white_config": json.dumps(asdict(game.white.config), sort_keys=True),
+                    "black_algorithm": type(game.black.config).__name__.removesuffix(
+                        "Config"
+                    ).lower(),
+                    "black_setup_id": game.black.setup_id,
+                    "black_config": json.dumps(asdict(game.black.config), sort_keys=True),
+                    "tournament_seed": tournament_seed,
+                    "max_plies": max_plies,
+                    "result": game.result,
+                    "termination": game.termination,
+                    "plies": game.plies,
+                    "elapsed_seconds": game.elapsed_seconds,
+                    "error": game.error,
+                }
+            )
+            trace.flush()
+
+        try:
+            for game in run_tournament(
+                setups, max_plies=max_plies, tournament_seed=tournament_seed
+            ):
+                write_game(game)
+        except TournamentGameError as error:
+            write_game(error.result)
+            raise
+
+    return run_directory
