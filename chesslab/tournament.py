@@ -84,11 +84,11 @@ def expand_setups(
         # * passes the two lists as separate arguments—equivalent to:
         for index, combination in enumerate(product(*parameter_options), start=1):
             # settings/ zip zips parameter name with the combination
-            # combination = (1, False) 
+            # combination = (1, False)
             # settings = {"depth": 1, "pruning": False,}
             settings = dict(zip(parameter_names, combination, strict=True))
             settings["seed"] = agent_seed
-            # make_config("minimax", **settings) == 
+            # make_config("minimax", **settings) ==
             #   make_config("minimax", depth=1, pruning=False, seed=37)
             config = make_config(algorithm, **settings)
 
@@ -164,7 +164,6 @@ def run_tournament(
             result = outcome.result()
             termination = outcome.termination.name.lower()
 
-        
         # we yield as it allows us to save games as they finish
         yield GameResult(
             game_id=game_id,
@@ -218,16 +217,20 @@ def save_tournament(
             writer.writerow(
                 {
                     "game_id": game.game_id,
-                    "white_algorithm": type(game.white.config).__name__.removesuffix(
-                        "Config"
-                    ).lower(),
+                    "white_algorithm": type(game.white.config)
+                    .__name__.removesuffix("Config")
+                    .lower(),
                     "white_setup_id": game.white.setup_id,
-                    "white_config": json.dumps(asdict(game.white.config), sort_keys=True),
-                    "black_algorithm": type(game.black.config).__name__.removesuffix(
-                        "Config"
-                    ).lower(),
+                    "white_config": json.dumps(
+                        asdict(game.white.config), sort_keys=True
+                    ),
+                    "black_algorithm": type(game.black.config)
+                    .__name__.removesuffix("Config")
+                    .lower(),
                     "black_setup_id": game.black.setup_id,
-                    "black_config": json.dumps(asdict(game.black.config), sort_keys=True),
+                    "black_config": json.dumps(
+                        asdict(game.black.config), sort_keys=True
+                    ),
                     "tournament_seed": tournament_seed,
                     "max_plies": max_plies,
                     "result": game.result,
@@ -262,9 +265,7 @@ def save_tournament(
 
     most_wins = max(wins.values())
     winners = [
-        setup_id
-        for setup_id, count in wins.items()
-        if count == most_wins and count > 0
+        setup_id for setup_id, count in wins.items() if count == most_wins and count > 0
     ]
     summary = {"wins": wins, "winners": winners}
     with (run_directory / "aggregate.json").open("x", encoding="utf-8") as file:

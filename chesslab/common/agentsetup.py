@@ -17,6 +17,7 @@ from chesslab.common.agentconfig import (
     RandomConfig,
 )
 
+
 @dataclass(frozen=True)
 class AgentSetup:
     """A named config that creates a fresh agent whenever a game starts."""

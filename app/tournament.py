@@ -2,6 +2,7 @@
 
 from chesslab.tournament import expand_setups, save_tournament
 
+
 # Round robin tournament
 def main() -> None:
     agent_seed = 37

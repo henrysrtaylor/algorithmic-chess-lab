@@ -11,7 +11,7 @@ def main(config: GameConfig | None = None) -> None:
         config = GameConfig()
     if not isinstance(config, GameConfig):
         raise TypeError("config must be a GameConfig")
-    
+
     # if white or black is None, this means human
     white = config.white.create_agent() if config.white is not None else None
     black = config.black.create_agent() if config.black is not None else None
