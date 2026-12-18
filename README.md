@@ -16,7 +16,7 @@ human-versus-agent play, and custom agent implementations.
 - Support agent-versus-agent matches
 - Support interactive human-versus-agent play
 - Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
-- Enhancements: Minimax (alpha beta pruning), mcts (hyperparameter tweaking, efficiency improvements, scoring improvements)
+- Enhancements: Minimax (alpha beta pruning)
 
 ## 💡 Potential Improvements
 
@@ -28,6 +28,7 @@ Ideas for future exploration; not currently planned.
 - Script to run multiple games and record results
 - AlphaGo implimentation with policy and reward network.
 - Minimax Enhancements: Move ordering
+- MCTS Enhancements: hyperparameter tweaking, efficiency improvements, scoring improvements, code efficency, reduce search space, less exploration
 
 ## 📂 Project Structure
 
