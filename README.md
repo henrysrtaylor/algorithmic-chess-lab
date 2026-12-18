@@ -16,7 +16,7 @@ human-versus-agent play, and custom agent implementations.
 - Support agent-versus-agent matches
 - Support interactive human-versus-agent play
 - Provide built-in `RandomAgent`, `GreedyAgent`, and `MinimaxAgent` classes
-- Enhancements: Minimax (alpha beta pruning)
+- Enhancements: Minimax (alpha beta pruning), mcts (hyperparameter tweaking, efficiency improvements, scoring improvements)
 
 ## 💡 Potential Improvements
 
