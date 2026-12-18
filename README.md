@@ -181,6 +181,18 @@ uv run python -m app.main
 
 ### Tournament core
 
+To run a saved tournament, edit the parameter grids, seeds, and move limit in
+`app/tournament.py`, then run from the project root:
+
+```powershell
+uv run python -m app.tournament
+```
+
+The example creates five setups (one Random, two Minimax, and two MCTS), playing
+ten games. After each game is saved, it prints the pairing, result, termination,
+plies, and elapsed seconds (plus error details if it fails). It prints the
+results folder when finished.
+
 Parameter grids can be expanded into setups and run sequentially without a GUI:
 
 ```python

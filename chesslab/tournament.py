@@ -238,6 +238,14 @@ def save_tournament(
                 }
             )
             trace.flush()
+            print(
+                f"Game {game.game_id}: {game.white.setup_id} (White) vs "
+                f"{game.black.setup_id} (Black): {game.result} "
+                f"({game.termination}), {game.plies} plies, "
+                f"{game.elapsed_seconds:.2f}s"
+                + (f" - {game.error}" if game.error else ""),
+                flush=True,
+            )
 
         try:
             for game in run_tournament(
