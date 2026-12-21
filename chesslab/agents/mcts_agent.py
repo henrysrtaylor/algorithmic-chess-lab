@@ -204,7 +204,7 @@ class MCTS:
                 score: float = self.rollout(selected_node, outcome=outcome)
             else:
                 # selected node becomes new child node
-                selected_node: Node = self.explansion(selected_node)
+                selected_node: Node = self.expansion(selected_node)
                 score: float = self.rollout(
                     selected_node,
                     outcome=selected_node.state.outcome(),
@@ -290,7 +290,7 @@ class MCTS:
             outcome=outcome,
         )
 
-    def explansion(self, selected_node: Node) -> Node:
+    def expansion(self, selected_node: Node) -> Node:
         """
         Expand tree with child nodes and add as
             attribute to Node
