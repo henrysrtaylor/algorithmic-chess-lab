@@ -32,7 +32,7 @@ class MinimaxAgent(Player):
         return score_minimax(board, colour, depth=depth)
 
     def _move_order_score(self, board: chess.Board, move: chess.Move) -> float:
-        
+
         victim_values = {
             chess.PAWN: 1.0,
             chess.KNIGHT: 3.0,
@@ -40,9 +40,9 @@ class MinimaxAgent(Player):
             chess.ROOK: 5.0,
             chess.QUEEN: 9.0,
         }
-        
+
         promotion_bonus = 1.5 if move.promotion is not None else 0.0
-        
+
         victim = None
         capture_bonus = 0.0
         if board.is_capture(move):
@@ -53,13 +53,9 @@ class MinimaxAgent(Player):
             )
             if victim is not None:
                 capture_bonus = victim_values.get(victim, 0.0)
-    
-        return (
-            board.gives_check(move) * 10 +
-            capture_bonus +
-            promotion_bonus
-        ) 
-    
+
+        return board.gives_check(move) * 10 + capture_bonus + promotion_bonus
+
     def minimax(
         self,
         board: chess.Board,
@@ -85,7 +81,7 @@ class MinimaxAgent(Player):
                 key=lambda move: self._move_order_score(board, move),
                 reverse=True,
             )
-        
+
         best_move = legal_moves[0]
 
         if max_bool:
