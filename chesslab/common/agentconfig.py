@@ -88,7 +88,9 @@ class LLMConfig:
 
     def __post_init__(self) -> None:
         if self.reasoning_effort not in ("none", "low", "medium", "high", "xhigh"):
-            raise ValueError("reasoning_effort must be none, low, medium, high, or xhigh")
+            raise ValueError(
+                "reasoning_effort must be none, low, medium, high, or xhigh"
+            )
         if type(self.max_completion_tokens) is not int:
             raise TypeError("max_completion_tokens must be an int")
         if self.max_completion_tokens <= 0:

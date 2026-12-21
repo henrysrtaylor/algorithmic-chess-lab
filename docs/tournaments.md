@@ -101,10 +101,12 @@ The launcher uses `save_tournament`:
 ```python
 from chesslab.tournament import expand_setups, save_tournament
 
-setups = expand_setups({
-    "random": {},
-    "minimax": {"depth": [1, 2]},
-})
+setups = expand_setups(
+    {
+        "random": {},
+        "minimax": {"depth": [1, 2]},
+    }
+)
 run_directory = save_tournament(
     setups,
     max_plies=300,
