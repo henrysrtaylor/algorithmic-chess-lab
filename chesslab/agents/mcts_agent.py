@@ -160,6 +160,7 @@ class MCTS:
         if not candidate_node:
             raise ValueError(f"Node {S_NAME} does not exist in tree")
 
+        best_vists: float = -inf
         best_score: float = -inf
         best_move: Move | None = self.rng.choice(candidate_node.legal_moves)
         for c_name in candidate_node.s_children:
@@ -171,12 +172,21 @@ class MCTS:
             # ie no data, then skip
             if child_node.num_vists == 0:
                 continue
-
-            c_score = child_node.total_score / child_node.num_vists
-            if c_score > best_score:
-                best_score = c_score
+            
+            c_vists = child_node.num_vists
+            
+            if c_vists > best_vists:
+                best_vists = c_vists
+                best_score = child_node.total_score / c_vists
                 best_move = child_node.p_action
-
+            elif (
+                    (c_vists == best_vists) and 
+                    (child_node.total_score / c_vists > best_score)
+            ):
+                best_vists = c_vists
+                best_score = child_node.total_score / c_vists
+                best_move = child_node.p_action                
+        
         if best_move is None:
             return self.rng.choice(candidate_node.legal_moves)
 

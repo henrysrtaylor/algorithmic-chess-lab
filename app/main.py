@@ -37,7 +37,7 @@ def main(config: GameConfig | None = None) -> None:
 
 # None if human
 white_config: AgentConfig | None = None
-black_config: AgentConfig = make_config("minimax")
+black_config: AgentConfig = make_config("mcts")
 max_plies: int | None = None
 use_gui: bool = True
 

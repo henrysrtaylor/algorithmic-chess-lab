@@ -123,8 +123,16 @@ line to a fixed depth. In this implementation, it:
 4. Scores the rollout and backpropagates that result through the nodes visited.
 
 The agent repeats these steps until its `time_s` budget expires, then chooses
-a root move with the best average sampled score. Its results are estimates
-from the sampled games, not an exhaustive search. An alternative final selection could be most visted node.
+the root move whose child has the most visits. Ties in visit count are broken
+by the highest average sampled score; if both are tied, the first child is
+kept. Unvisited children are skipped. If no root child has been visited, the
+agent chooses a random legal move. Results are estimates from sampled games,
+not an exhaustive search.
+
+Choosing by visits can be less sensitive to a move receiving a high score from
+just a few lucky rollouts. Visit counts also reflect the search's balance of
+exploration and promising results, so they do not guarantee the strongest
+move; the effect on playing strength needs to be measured.
 
 ## LLM
 

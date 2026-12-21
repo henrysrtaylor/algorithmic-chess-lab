@@ -28,7 +28,7 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 
 Ideas for future exploration; not currently planned.
 
-- MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
+- MCTS Enhancements: hyperparameter tweaking, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
 - Document future MCTS implementation changes
 - tourn results write up
 - tourn ranked results...
