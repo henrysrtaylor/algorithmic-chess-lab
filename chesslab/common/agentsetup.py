@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from chesslab.agents import (
     GreedyAgent,
+    LLMAgent,
     MctsAgent,
     MinimaxAgent,
     Player,
@@ -12,6 +13,7 @@ from chesslab.agents import (
 from chesslab.common.agentconfig import (
     AgentConfig,
     GreedyConfig,
+    LLMConfig,
     MctsConfig,
     MinimaxConfig,
     RandomConfig,
@@ -31,7 +33,8 @@ class AgentSetup:
         if not self.setup_id.strip():
             raise ValueError("setup_id must not be empty")
         if not isinstance(
-            self.config, (RandomConfig, GreedyConfig, MinimaxConfig, MctsConfig)
+            self.config,
+            (RandomConfig, GreedyConfig, MinimaxConfig, MctsConfig, LLMConfig),
         ):
             raise TypeError("Unsupported agent configuration")
 
@@ -46,4 +49,6 @@ class AgentSetup:
                 return MinimaxAgent(config)
             case MctsConfig():
                 return MctsAgent(config)
+            case LLMConfig():
+                return LLMAgent(config)
         raise TypeError("Unsupported agent configuration")

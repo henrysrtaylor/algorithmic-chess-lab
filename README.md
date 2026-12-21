@@ -10,7 +10,7 @@ human-versus-agent play, and custom agent implementations.
 - Chess environment backed by python-chess
 - Pygame frontend for human-versus-agent play and watching agents
 - Headless agent-versus-agent games
-- Random, Greedy, Minimax (with optional alpha-beta pruning), and MCTS agents
+- Random, Greedy, Minimax, LLM and MCTS agents
 - Validated agent and game configs
 - Sequential round-robin parameter sweeps with CSV traces and JSON win summaries
 
@@ -18,20 +18,20 @@ human-versus-agent play, and custom agent implementations.
 
 | Guide | Covers |
 | --- | --- |
-| [Environment variables setup](docs/setup.md) | Optional LLM endpoint, model, and authentication setup |
+| [Setup](docs/setup.md) | Prerequisites, cloning, installation, and optional LLM configuration |
 | [Agent configuration](docs/agent-configuration.md) | Defaults, parameters, `make_config`, `AgentSetup`, and seeds |
 | [Playing games](docs/playing-games.md) | GUI controls, human and agent setups, headless games, and move limits |
 | [Tournaments](docs/tournaments.md) | Parameter grids, round-robin pairings, saved results, and failure handling |
+| [Results](docs/results.md) | General observations, LLM experiments, and problems encountered |
 
 ## 💡 Potential Improvements
 
 Ideas for future exploration; not currently planned.
 
 - a few tests
-- LLM based
 - MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
 - docs for mcts changes
-- readme for results, complexity of chess
+- toun results write up
 
 - More agents based on: VLA model, Decision model
 - AlphaGo implimentation based on mcts with policy and reward network.
@@ -41,13 +41,28 @@ Ideas for future exploration; not currently planned.
 
 ```text
 algorithmic-chess-lab/
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # Automated lint and formatting checks
 ├── app/
 │   ├── main.py                 # Single-game launcher
 │   └── tournament.py           # Saved tournament launcher
-├── docs/                       # Detailed usage guides
+├── docs/
+│   ├── setup.md                # Installation and optional LLM setup
+│   ├── agent-configuration.md  # Agent configs and setup factory
+│   ├── playing-games.md        # GUI and headless games
+│   ├── tournaments.md          # Parameter sweeps and saved results
+│   └── results.md              # Experiment observations
 ├── eval/                       # Local tournament results (ignored by Git)
 ├── chesslab/                   # Python package
-│   ├── agents/                 # Player base class and built-in agents
+│   ├── agents/
+│   │   ├── base.py             # Player interface
+│   │   ├── random_agent.py     # Random legal moves
+│   │   ├── greedy_agent.py     # Greedy material evaluation
+│   │   ├── minimax_agent.py    # Minimax and alpha-beta pruning
+│   │   ├── mcts_agent.py       # Monte Carlo tree search
+│   │   ├── llm_agent.py        # Direct SDK calls and legal-move JSON output
+│   │   └── experiment.py       # Experimental command-line launcher
 │   ├── common/                 # Configs, agent setups, and shared scoring
 │   ├── env/
 │   │   ├── chess_env.py        # Chess rules interface and move limits
@@ -55,6 +70,7 @@ algorithmic-chess-lab/
 │   │   └── gui.py              # Pygame frontend
 │   ├── __init__.py             # Public package interface
 │   └── tournament.py           # Grid expansion, pairings, and result saving
+├── .env.example                # Optional LLM environment template
 ├── .gitignore                  # Git ignore rules
 ├── LICENSE                     # Project license
 ├── pyproject.toml              # Project and tool configuration
@@ -64,45 +80,16 @@ algorithmic-chess-lab/
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-You need:
-
-- Python 3.12 or later
-- Git
-- [uv](https://docs.astral.sh/uv/)
-
-Install uv on Windows:
-
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-Install uv on Linux or macOS:
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-### Clone the Repository
-
-```powershell
-git clone https://github.com/henrysrtaylor/algorithmic-chess-lab.git
-cd algorithmic-chess-lab
-```
-
-### Install Dependencies
-
-From the project root, create or update the local virtual environment and
-install the project dependencies:
-
-```powershell
-uv sync
-```
+Follow [Setup](docs/setup.md) to install prerequisites, clone the repository,
+and install dependencies. Environment variables and Azure authentication are
+only needed when using the LLM agent.
 
 ### Play a game
 
-Start the GUI example (human White versus MCTS Black):
+The current example is human White versus LLM Black in the GUI. Complete the
+[LLM setup](docs/setup.md#optional-llm-setup), or change `black_config` to
+`make_config("random")` in [app/main.py](app/main.py) to play without an LLM host.
+LLM moves make billable API requests.
 
 ```powershell
 uv run python -m app.main

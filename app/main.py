@@ -37,7 +37,7 @@ def main(config: GameConfig | None = None) -> None:
 
 # None if human
 white_config: AgentConfig | None = None
-black_config: AgentConfig = make_config("mcts", time_s=1, max_rollout=10, seed=37)
+black_config: AgentConfig = make_config("llm")
 max_plies: int | None = None
 use_gui: bool = True
 
@@ -51,8 +51,8 @@ black_setup: AgentSetup | None = (
 game_config: GameConfig = GameConfig(
     white=white_setup,
     black=black_setup,
-    max_plies=200,
-    use_gui=True,
+    max_plies=max_plies,
+    use_gui=use_gui,
 )
 
 if __name__ == "__main__":

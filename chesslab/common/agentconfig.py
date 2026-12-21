@@ -1,8 +1,13 @@
 """Validated configuration for chess agents."""
 
+import os
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isfinite
+from pathlib import Path
+from typing import Literal
+
+from dotenv import load_dotenv
 
 
 @dataclass
@@ -72,17 +77,42 @@ class GreedyConfig:
             raise TypeError("seed must be an int or None")
 
 
-type AgentConfig = RandomConfig | GreedyConfig | MinimaxConfig | MctsConfig
+@dataclass
+class LLMConfig:
+    """LLM connection settings loaded from the environment."""
+
+    reasoning_effort: Literal["none", "low", "medium", "high", "xhigh"] = "low"
+    max_completion_tokens: int = 5000
+    endpoint: str = field(init=False)
+    model: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        if self.reasoning_effort not in ("none", "low", "medium", "high", "xhigh"):
+            raise ValueError("reasoning_effort must be none, low, medium, high, or xhigh")
+        if type(self.max_completion_tokens) is not int:
+            raise TypeError("max_completion_tokens must be an int")
+        if self.max_completion_tokens <= 0:
+            raise ValueError("max_completion_tokens must be positive")
+
+        load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+        self.endpoint = os.getenv("LLM_ENDPOINT", "").strip()
+        self.model = os.getenv("LLM_MODEL", "").strip()
+        if not self.endpoint or not self.model:
+            raise ValueError("Set LLM_ENDPOINT and LLM_MODEL")
+
+
+type AgentConfig = RandomConfig | GreedyConfig | MinimaxConfig | MctsConfig | LLMConfig
 
 _CONFIG_TYPES: dict[str, Callable[..., AgentConfig]] = {
     "random": RandomConfig,
     "greedy": GreedyConfig,
     "minimax": MinimaxConfig,
     "mcts": MctsConfig,
+    "llm": LLMConfig,
 }
 
 
-def make_config(algorithm: str, **parameters: int | float | None) -> AgentConfig:
+def make_config(algorithm: str, **parameters: str | int | float | None) -> AgentConfig:
     """Construct a validated config from an algorithm name and keyword settings."""
     if algorithm not in _CONFIG_TYPES:
         raise ValueError(f"Unknown algorithm: {algorithm}")
