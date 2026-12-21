@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 class MinimaxConfig:
     """Settings for minimax search."""
 
-    depth: int = 4
+    depth: int = 5
     pruning: bool = True
     move_ordering: bool = True
     seed: int | None = 37

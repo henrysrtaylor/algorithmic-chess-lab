@@ -13,7 +13,7 @@ settings when constructed.
 | --- | --- | --- |
 | `random` | `RandomConfig` | `seed=37` |
 | `greedy` | `GreedyConfig` | `seed=37` |
-| `minimax` | `MinimaxConfig` | `depth=4`, `pruning=True`, `move_ordering=True`, `seed=37` |
+| `minimax` | `MinimaxConfig` | `depth=5`, `pruning=True`, `move_ordering=True`, `seed=37` |
 | `mcts` | `MctsConfig` | `time_s=5`, `max_rollout=10`, `exploration_parameter=2`, `seed=37` |
 
 - **Random** chooses a legal move randomly.

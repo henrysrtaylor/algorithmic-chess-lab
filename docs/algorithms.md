@@ -106,7 +106,7 @@ it improves playing speed depends on how much searching it saves.
 ### Reported play experience
 
 In informal real-game play, move ordering let me increase the search depth
-from 3 to 5, and the agent seemed noticeably stronger. This is a personal
+from 4 to 5, and the agent seemed noticeably stronger. This is a personal
 observation, not a controlled benchmark or a guarantee of stronger play in
 every position. See [Results](results.md).
 
