@@ -2,8 +2,7 @@
 
 Algorithmic Chess Lab is a Python environment for defining, evaluating, and playing against algorithmic chess agents. It extends earlier work on algorithmic agents described in [An Evolutionary Framework... for Comparison of Advanced Minimax, Q-Learning and MCTS](https://arxiv.org/abs/2405.16595) to the game of chess.
 
-The project aims to support configurable agent-versus-agent matches,
-human-versus-agent play, and custom agent implementations.
+The project supports configurable agent-versus-agent matches, human-versus-agent play, and custom agent implementations. Its lightweight engine and consistent formats make it easy to add, test, and compare new agents while enabling straightforward human play. Over time, new algorithms and agents can be introduced to establish fresh baselines and meaningful comparisons.
 
 ## 📋 Core Components
 
@@ -30,12 +29,13 @@ Ideas for future exploration; not currently planned.
 
 - a few tests
 - MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
-- docs for mcts changes
-- toun results write up
-
-- More agents based on: VLA model, Decision model
-- AlphaGo implimentation based on mcts with policy and reward network.
 - Minimax Enhancements: Move ordering
+- docs for mcts changes, minimax enhabcements and algorutm overview
+- toun results write up
+- tourn ranked results...
+
+- More agents based on: VLA model, Decision model, stockfish
+- AlphaGo implimentation based on mcts with policy and reward network.
 
 ## 📂 Project Structure
 
