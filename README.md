@@ -27,7 +27,6 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 
 Ideas for future exploration; not currently planned.
 
-- a few tests
 - MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
 - Minimax Enhancements: Move ordering
 - docs for mcts changes, minimax enhabcements and algorutm overview
