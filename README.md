@@ -19,18 +19,18 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 | --- | --- |
 | [Setup](docs/setup.md) | Prerequisites, cloning, installation, and optional LLM configuration |
 | [Agent configuration](docs/agent-configuration.md) | Defaults, parameters, `make_config`, `AgentSetup`, and seeds |
+| [Algorithms](docs/algorithms.md) | How the built-in agents choose moves, including Minimax search and move ordering |
 | [Playing games](docs/playing-games.md) | GUI controls, human and agent setups, headless games, and move limits |
 | [Tournaments](docs/tournaments.md) | Parameter grids, round-robin pairings, saved results, and failure handling |
-| [Results](docs/results.md) | General observations, LLM experiments, and problems encountered |
+| [Results](docs/results.md) | Minimax move-ordering and LLM observations, experiments, and problems encountered |
 
 ## 💡 Potential Improvements
 
 Ideas for future exploration; not currently planned.
 
 - MCTS Enhancements: hyperparameter tweaking, look at most visted node for final selection, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
-- Minimax Enhancements: Move ordering
-- docs for mcts changes, minimax enhabcements and algorutm overview
-- toun results write up
+- Document future MCTS implementation changes
+- tourn results write up
 - tourn ranked results...
 
 - More agents based on: VLA model, Decision model, stockfish
@@ -47,6 +47,7 @@ algorithmic-chess-lab/
 │   ├── main.py                 # Single-game launcher
 │   └── tournament.py           # Saved tournament launcher
 ├── docs/
+│   ├── algorithms.md           # Built-in agent algorithms and Minimax search
 │   ├── setup.md                # Installation and optional LLM setup
 │   ├── agent-configuration.md  # Agent configs and setup factory
 │   ├── playing-games.md        # GUI and headless games

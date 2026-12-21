@@ -13,18 +13,20 @@ settings when constructed.
 | --- | --- | --- |
 | `random` | `RandomConfig` | `seed=37` |
 | `greedy` | `GreedyConfig` | `seed=37` |
-| `minimax` | `MinimaxConfig` | `depth=4`, `pruning=True`, `seed=37` |
+| `minimax` | `MinimaxConfig` | `depth=4`, `pruning=True`, `move_ordering=True`, `seed=37` |
 | `mcts` | `MctsConfig` | `time_s=5`, `max_rollout=10`, `exploration_parameter=2`, `seed=37` |
 
 - **Random** chooses a legal move randomly.
 - **Greedy** evaluates the immediate result of each move and breaks ties randomly.
-- **Minimax** searches ahead, optionally using alpha-beta pruning.
+- **Minimax** searches ahead, optionally using alpha-beta pruning and move ordering.
 - **MCTS** searches within a time budget using tree exploration and random rollouts.
 
 ### Minimax settings
 
 - `depth`: positive integer search depth in plies. Greater depths cost more time.
 - `pruning`: Boolean enabling alpha-beta pruning.
+- `move_ordering`: Boolean enabling heuristic move ordering to help alpha-beta
+  pruning find cutoffs earlier.
 - `seed`: integer or `None`. Minimax currently selects moves deterministically;
   its random generator is initialized but not used in move selection.
 

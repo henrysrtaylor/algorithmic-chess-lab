@@ -16,6 +16,7 @@ class MinimaxConfig:
 
     depth: int = 4
     pruning: bool = True
+    move_ordering: bool = True
     seed: int | None = 37
 
     def __post_init__(self) -> None:
@@ -25,6 +26,8 @@ class MinimaxConfig:
             raise ValueError("depth must be positive")
         if not isinstance(self.pruning, bool):
             raise TypeError("pruning must be a bool")
+        if not isinstance(self.move_ordering, bool):
+            raise TypeError("move_ordering must be a bool")
         if self.seed is not None and type(self.seed) is not int:
             raise TypeError("seed must be an int or None")
 

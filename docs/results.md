@@ -12,6 +12,13 @@ Some algorithms therefore appear weaker in chess than their Connect 4 versions
 under comparable local resource constraints. Efficiency improvements to search,
 board evaluation, and simulation are needed to make better use of that compute.
 
+## Minimax move-ordering observation
+
+In informal real-game play, move ordering let me increase the Minimax search
+depth from 3 to 5, and I found that it played noticeably stronger. This is a
+personal observation, not a controlled benchmark or a guarantee of stronger
+play in every position.
+
 ## LLM experiment
 
 I expected the LLM-based agent to struggle against other algorithms and human
