@@ -2,7 +2,7 @@
 
 Algorithmic Chess Lab is a Python environment for defining, evaluating, and playing against algorithmic chess agents. It extends earlier work on algorithmic agents described in [An Evolutionary Framework... for Comparison of Advanced Minimax, Q-Learning and MCTS](https://arxiv.org/abs/2405.16595) to the game of chess.
 
-![demo](/docs/docs/images/demo.png.png)
+![demo](/docs/images/demo.png)
 
 The project supports configurable agent-versus-agent matches, human-versus-agent play, and custom agent implementations. Its lightweight engine and consistent formats make it easy to add, test, and compare new agents while enabling straightforward human play. Over time, new algorithms and agents can be introduced to establish fresh baselines and meaningful comparisons.
 
