@@ -61,7 +61,7 @@ class GreedyAgent(Player):
         best_moves: list[chess.Move] = []
 
         for move in list(board.legal_moves):
-            print(move, self._evaluate(board, colour))
+            # print(move, self._evaluate(board, colour))
             board.push(move)
             try:
                 reward = self._evaluate(board, colour)
