@@ -36,8 +36,8 @@ class MinimaxConfig:
 class MctsConfig:
     """Settings for time-bounded MCTS search."""
 
-    time_s: int = 5
-    max_rollout: int = 20
+    time_s: int = 6
+    max_rollout: int = 8
     exploration_parameter: float = 0.75
     seed: int | None = 37
     decisive_moves: bool = True
