@@ -2,13 +2,15 @@
 
 import random
 import time
+from functools import cached_property
 from math import inf, log, sqrt
 from typing import TYPE_CHECKING
 
 from chess import Board, Move
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_mcts
+from chesslab.common.agentconfig import MctsConfig
+from chesslab.common.scoring import score_mcts
 
 if TYPE_CHECKING:
     from chess import Color, Outcome
@@ -19,12 +21,17 @@ class MctsAgent(Player):
 
     name = "MCTS"
 
-    def __init__(
-        self, time_s: int = 5, max_rollout: int = 10, exploration_parameter: float = 2
-    ) -> None:
-        self.time_s: int = time_s
-        self.max_rollout: int = max_rollout
-        self.exploration_parameter: float = exploration_parameter
+    def __init__(self, agent_config: MctsConfig | None = None) -> None:
+        if agent_config is None:
+            agent_config = MctsConfig()
+        if not isinstance(agent_config, MctsConfig):
+            raise TypeError("agent_config must be a MctsConfig")
+
+        self.time_s: int = agent_config.time_s
+        self.max_rollout: int = agent_config.max_rollout
+        self.exploration_parameter: float = agent_config.exploration_parameter
+        self.decisive_moves: bool = agent_config.decisive_moves
+        self.rng = random.Random(agent_config.seed)
 
     def choose_move(self, board: Board) -> Move:
         mcts: MCTS = MCTS(
@@ -32,6 +39,8 @@ class MctsAgent(Player):
             time_s=self.time_s,
             max_rollout=self.max_rollout,
             exploration_parameter=self.exploration_parameter,
+            rng=self.rng,
+            decisive_moves=self.decisive_moves,
         )
         move: Move | None = mcts.choose_move()
         return move
@@ -67,11 +76,13 @@ class Node:
         self.total_score: float = 0.0
         self.num_vists: int = 0
 
-        # assign if leaf and legal moves
-        # assume leaf node
         self.is_leaf: bool = True
         self.s_children: list[int] = []  # for tree
-        self.legal_moves: list[Move] = list(self.state.legal_moves)  # based on board
+
+    # creates property first time its called
+    @cached_property
+    def legal_moves(self) -> list[Move]:
+        return list(self.state.legal_moves)
 
     def _append_children(self, child: int):
         """
@@ -92,6 +103,9 @@ class MCTS:
         time_s: int,
         max_rollout: int,
         exploration_parameter: float,
+        rng: random.Random | None = None,
+        *,
+        decisive_moves: bool = True,
     ) -> None:
         if not isinstance(time_s, int):
             raise TypeError(f"{time_s} not type int")
@@ -102,6 +116,8 @@ class MCTS:
         self.time_s: int = time_s
         self.max_rollout: int = max_rollout
         self.exploration_parameter: float = exploration_parameter
+        self.decisive_moves: bool = decisive_moves
+        self.rng = rng if rng is not None else random.Random(MctsConfig().seed)
         self.tree: dict[int, Node] = {}
         self.colour: Color = init_state.turn  # get init state colour
 
@@ -123,7 +139,7 @@ class MCTS:
     def _ucb1(
         self,
         value: float,
-        parent_vists: int,
+        log_parent_visits: float,
         num_visits: int,
     ) -> float:
         """ucb1 algorithm for exploration/exploitaion
@@ -142,39 +158,57 @@ class MCTS:
             return inf
 
         return value / num_visits + self.exploration_parameter * sqrt(
-            log(parent_vists) / num_visits
+            log_parent_visits / num_visits
         )
 
+    @staticmethod
+    def _find_mate_in_one(board: Board) -> Move | None:
+        for move in board.legal_moves:
+            board.push(move)
+            try:
+                if board.is_checkmate():
+                    return move
+            finally:
+                board.pop()
+        return None
+
     def _select_final_move(self) -> Move:
-        """finally select move after algorithm has ran."""
+        """Rank root moves by visits and average score."""
         S_NAME: int = 0  # get base state as we always select from here
         candidate_node: Node | None = self.tree.get(S_NAME, None)
         if not candidate_node:
             raise ValueError(f"Node {S_NAME} does not exist in tree")
 
+        best_vists: float = -inf
         best_score: float = -inf
-        best_move: Move | None = random.choice(candidate_node.legal_moves)
+        best_move = self.rng.choice(candidate_node.legal_moves)
         for c_name in candidate_node.s_children:
             child_node: Node | None = self.tree.get(c_name, None)
             if not child_node:
                 raise ValueError(f"Node {c_name} does not exist in tree")
 
-            # if child node does not have vists
-            # ie no data, then skip
-            if child_node.num_vists == 0:
+            move = child_node.p_action
+            if move is None:
+                raise ValueError(f"Child node {c_name} has no move")
+            visits = child_node.num_vists
+            if visits == 0:
                 continue
 
-            c_score = child_node.total_score / child_node.num_vists
-            if c_score > best_score:
-                best_score = c_score
-                best_move = child_node.p_action
-
-        if best_move is None:
-            return random.choice(candidate_node.legal_moves)
-
+            if visits > best_vists:
+                best_vists = visits
+                best_score = child_node.total_score / visits
+                best_move = move
+            elif visits == best_vists and child_node.total_score / visits > best_score:
+                best_score = child_node.total_score / visits
+                best_move = move
         return best_move
 
     def choose_move(self) -> Move:
+        if self.decisive_moves:
+            mate = self._find_mate_in_one(self.tree[0].state)
+            if mate is not None:
+                return mate
+
         start: float = time.time()
         colour: Color = self.colour
 
@@ -196,7 +230,7 @@ class MCTS:
                 score: float = self.rollout(selected_node, outcome=outcome)
             else:
                 # selected node becomes new child node
-                selected_node: Node = self.explansion(selected_node)
+                selected_node: Node = self.expansion(selected_node)
                 score: float = self.rollout(
                     selected_node,
                     outcome=selected_node.state.outcome(),
@@ -219,9 +253,15 @@ class MCTS:
         # while no leaf node exists
         # choose child which max UCB1
         while not candidate_node.is_leaf:
-            candidate_visits: int = candidate_node.num_vists
+            log_candidate_visits: float = log(candidate_node.num_vists)
             best_child_score: float = -inf
             best_child_name: int | None = None
+
+            # calculate once per candidate
+            # adversial UCB - flipping values
+            # read _ucb1 docstring
+            root_colour: Color = self.colour
+            same_player: bool = candidate_node.s_colour == root_colour
 
             # iterate over children
             for c_name in candidate_node.s_children:
@@ -229,18 +269,13 @@ class MCTS:
                 if not child_node:
                     raise ValueError(f"Node {c_name} does not exist in tree")
 
-                # adversial UCB - flipping values
-                # read _ucb1 docstring
-                root_colour: Color = self.colour
-                same_player: bool = candidate_node.s_colour == root_colour
-
                 value = child_node.total_score
                 if not same_player:
                     value = -value
 
                 score: float = self._ucb1(
                     value=value,
-                    parent_vists=candidate_visits,
+                    log_parent_visits=log_candidate_visits,
                     num_visits=child_node.num_vists,
                 )
 
@@ -267,11 +302,14 @@ class MCTS:
     ) -> float:
         """Roll out and score, reusing the supplied starting position's outcome."""
         # don't modify state associated with node
-        game_state: Board = selected_node.state.copy()
+        board: Board = selected_node.state
+        game_state: Board = board.copy(
+            stack=min(board.halfmove_clock, len(board.move_stack))
+        )
 
         ply_count: int = 0
         while outcome is None and ply_count < self.max_rollout:
-            move = random.choice(list(game_state.legal_moves))
+            move = self.rng.choice(list(game_state.legal_moves))
             game_state.push(move)
             ply_count += 1
             outcome = game_state.outcome()
@@ -282,7 +320,7 @@ class MCTS:
             outcome=outcome,
         )
 
-    def explansion(self, selected_node: Node) -> Node:
+    def expansion(self, selected_node: Node) -> Node:
         """
         Expand tree with child nodes and add as
             attribute to Node
@@ -291,8 +329,11 @@ class MCTS:
             raise ValueError("Cannot expand a node with no legal moves")
 
         s_name: int = selected_node.s_name
-        for legal_move in selected_node.legal_moves.copy():
-            child_state = selected_node.state.copy()
+        for legal_move in selected_node.legal_moves:
+            board: Board = selected_node.state
+            child_state: Board = board.copy(
+                stack=min(board.halfmove_clock, len(board.move_stack))
+            )
             child_state.push(legal_move)
 
             # add child node to parent attributes

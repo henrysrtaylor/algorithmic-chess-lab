@@ -5,7 +5,8 @@ import random
 import chess
 
 from chesslab.agents.base import Player
-from chesslab.agents.scoring import score_minimax
+from chesslab.common.agentconfig import MinimaxConfig
+from chesslab.common.scoring import score_minimax
 
 
 class MinimaxAgent(Player):
@@ -13,19 +14,47 @@ class MinimaxAgent(Player):
 
     name = "Minimax"
 
-    def __init__(
-        self, depth: int = 4, pruning: bool = True, seed: int | None = None
-    ) -> None:
-        assert isinstance(depth, int) and depth > 0, "Depth must be a positive integer."
-        self.depth = depth
-        self.rng = random.Random(seed)
-        self.pruning = pruning
+    def __init__(self, agent_config: MinimaxConfig | None = None) -> None:
+        if agent_config is None:
+            agent_config = MinimaxConfig()
+        if not isinstance(agent_config, MinimaxConfig):
+            raise TypeError("agent_config must be a MinimaxConfig")
+
+        self.depth = agent_config.depth
+        self.rng = random.Random(agent_config.seed)
+        self.pruning = agent_config.pruning
+        self.move_ordering = agent_config.move_ordering
 
     def _evaluate(
         self, board: chess.Board, colour: chess.Color, depth: int | None
     ) -> float:
         """Evaluate the board from the perspective of the given colour."""
         return score_minimax(board, colour, depth=depth)
+
+    def _move_order_score(self, board: chess.Board, move: chess.Move) -> float:
+
+        victim_values = {
+            chess.PAWN: 1.0,
+            chess.KNIGHT: 3.0,
+            chess.BISHOP: 3.5,
+            chess.ROOK: 5.0,
+            chess.QUEEN: 9.0,
+        }
+
+        promotion_bonus = 1.5 if move.promotion is not None else 0.0
+
+        victim = None
+        capture_bonus = 0.0
+        if board.is_capture(move):
+            victim = (
+                chess.PAWN
+                if board.is_en_passant(move)
+                else board.piece_type_at(move.to_square)
+            )
+            if victim is not None:
+                capture_bonus = victim_values.get(victim, 0.0)
+
+        return board.gives_check(move) * 10 + capture_bonus + promotion_bonus
 
     def minimax(
         self,
@@ -45,6 +74,13 @@ class MinimaxAgent(Player):
         legal_moves = list(board.legal_moves)
         if not legal_moves:
             return self._evaluate(board, colour, depth), None
+
+        # order using cheap heuristic
+        if self.move_ordering:
+            legal_moves.sort(
+                key=lambda move: self._move_order_score(board, move),
+                reverse=True,
+            )
 
         best_move = legal_moves[0]
 
@@ -82,7 +118,7 @@ class MinimaxAgent(Player):
                 if self.pruning and (alpha >= beta):
                     break
 
-            return int(best_reward), best_move
+            return best_reward, best_move
 
     def choose_move(self, board: chess.Board) -> chess.Move:
         """Select the optimal move according to minimax."""

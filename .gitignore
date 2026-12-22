@@ -6,6 +6,8 @@ venv/
 # Secrets & Local Configs
 .env
 .env.local
+.env.*
+!.env.example
 *.env
 
 # Python Bytecode & Cache
@@ -33,3 +35,7 @@ dist/
 
 # Test artifacts
 .coverage
+
+# Local tournament results
+/eval/*
+!/eval/.gitkeep

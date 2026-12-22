@@ -2,7 +2,7 @@ import argparse
 
 from chesslab.agents import Player, RandomAgent
 from chesslab.env import ChessEnv
-from chesslab.game import describe_result, play_game
+from chesslab.env.game import describe_result, play_game
 
 # The agents you can pick by name. Add new agents here.
 AGENTS = {"random": RandomAgent}

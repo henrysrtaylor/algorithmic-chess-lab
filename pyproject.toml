@@ -5,9 +5,12 @@ description = "A Python chess environment for building and challenging custom ch
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "azure-identity>=1.27.1",
     "chess>=1.10.0",
+    "openai>=3.68.0",
     "pydantic>=2.0.0",
     "pygame-ce>=2.5.0",
+    "python-dotenv>=1.2.4",
 ]
 
 [build-system]
@@ -17,6 +20,10 @@ build-backend = "hatchling.build"
 # Configured for your root `chesslab` package
 [tool.hatch.build.targets.wheel]
 packages = ["chesslab"]
+
+[[tool.uv.index]]
+url = "https://packagefeedproxy.microsoft.io/pypi/simple"
+default = true
 
 # Development Dependencies (installed via `uv sync`)
 [dependency-groups]

@@ -12,7 +12,7 @@ import pygame
 
 from chesslab.agents import Player
 from chesslab.env import ChessEnv
-from chesslab.game import describe_result
+from chesslab.env.game import describe_result
 
 # Sizes in pixels, and timing.
 SQUARE = 80  # one board square

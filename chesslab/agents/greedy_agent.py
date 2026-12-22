@@ -5,6 +5,7 @@ import random
 import chess
 
 from chesslab.agents.base import Player
+from chesslab.common.agentconfig import GreedyConfig
 
 # defined piece values and checkmate reward for the greedy evaluation function
 _PIECE_VALUES: dict[chess.PieceType, int] = {
@@ -22,8 +23,13 @@ class GreedyAgent(Player):
 
     name = "Greedy"
 
-    def __init__(self, seed: int | None = None) -> None:
-        self.rng = random.Random(seed)
+    def __init__(self, agent_config: GreedyConfig | None = None) -> None:
+        if agent_config is None:
+            agent_config = GreedyConfig()
+        if not isinstance(agent_config, GreedyConfig):
+            raise TypeError("agent_config must be a GreedyConfig")
+
+        self.rng = random.Random(agent_config.seed)
 
     def _evaluate(self, board: chess.Board, colour: chess.Color) -> int:
         """Score ``board`` from ``colour``'s perspective.
@@ -55,7 +61,7 @@ class GreedyAgent(Player):
         best_moves: list[chess.Move] = []
 
         for move in list(board.legal_moves):
-            print(move, self._evaluate(board, colour))
+            # print(move, self._evaluate(board, colour))
             board.push(move)
             try:
                 reward = self._evaluate(board, colour)
