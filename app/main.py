@@ -5,6 +5,13 @@ from chesslab.common.agentconfig import AgentConfig, make_config
 from chesslab.common.agentsetup import AgentSetup
 from chesslab.common.gameconfig import GameConfig
 
+# game config
+# None if human
+white_config: AgentConfig | None = None
+black_config: AgentConfig = make_config("mcts")
+max_plies: int | None = None
+use_gui: bool = True
+
 
 def main(config: GameConfig | None = None) -> None:
     if config is None:
@@ -34,12 +41,6 @@ def main(config: GameConfig | None = None) -> None:
         f"{describe_result(board)} after {board.ply()} half-moves"
     )
 
-
-# None if human
-white_config: AgentConfig | None = None
-black_config: AgentConfig = make_config("mcts")
-max_plies: int | None = None
-use_gui: bool = True
 
 white_setup: AgentSetup | None = (
     AgentSetup("black_player", white_config) if white_config is not None else None

@@ -122,12 +122,16 @@ line to a fixed depth. In this implementation, it:
    the game ends.
 4. Scores the rollout and backpropagates that result through the nodes visited.
 
-The agent repeats these steps until its `time_s` budget expires, then chooses
-the root move whose child has the most visits. Ties in visit count are broken
-by the highest average sampled score; if both are tied, the first child is
-kept. Unvisited children are skipped. If no root child has been visited, the
-agent chooses a random legal move. Results are estimates from sampled games,
-not an exhaustive search.
+Nodes generate and cache their legal-move lists on first access, not when
+they are created. This avoids building lists for children that are never
+expanded. Rollouts still generate moves from their own board positions.
+
+With `decisive_moves` enabled (the default), the agent takes mate in one
+before searching if available. Otherwise, when
+the `time_s` search budget expires, it chooses the root child with the most
+visits, breaking ties by highest average sampled score, then by child order.
+Unvisited children are skipped. If no root child was visited, it chooses a
+random legal move. Results are estimates, not an exhaustive search.
 
 Choosing by visits can be less sensitive to a move receiving a high score from
 just a few lucky rollouts. Visit counts also reflect the search's balance of

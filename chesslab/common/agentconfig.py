@@ -37,9 +37,10 @@ class MctsConfig:
     """Settings for time-bounded MCTS search."""
 
     time_s: int = 5
-    max_rollout: int = 10
-    exploration_parameter: float = 2
+    max_rollout: int = 20
+    exploration_parameter: float = 0.75
     seed: int | None = 37
+    decisive_moves: bool = True
 
     def __post_init__(self) -> None:
         if type(self.time_s) is not int:
@@ -54,6 +55,8 @@ class MctsConfig:
             raise TypeError("exploration_parameter must be an int or float")
         if not isfinite(self.exploration_parameter) or self.exploration_parameter < 0:
             raise ValueError("exploration_parameter must be finite and non-negative")
+        if not isinstance(self.decisive_moves, bool):
+            raise TypeError("decisive_moves must be a bool")
         if self.seed is not None and type(self.seed) is not int:
             raise TypeError("seed must be an int or None")
 

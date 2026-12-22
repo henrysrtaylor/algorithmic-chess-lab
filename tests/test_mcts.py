@@ -1,8 +1,32 @@
 import pytest
+from chess import Board
 
 from chesslab.agents.mcts_agent import MCTS, MctsAgent
 from chesslab.common.agentconfig import MctsConfig
 from chesslab.env.chess_env import ChessEnv
+
+
+def test_mcts_takes_mate_in_one_without_searching() -> None:
+    board = Board("7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")
+    original_fen = board.fen()
+    search = MCTS(board, time_s=1, max_rollout=0, exploration_parameter=2)
+    move = search.choose_move()
+
+    assert search.tree[0].num_vists == 0
+    assert board.fen() == original_fen
+    board.push(move)
+    assert board.is_checkmate()
+
+
+def test_agent_can_disable_decisive_moves(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unexpected_probe(_board: Board) -> None:
+        pytest.fail("The mate-in-one check should be skipped")
+
+    monkeypatch.setattr(MCTS, "_find_mate_in_one", staticmethod(unexpected_probe))
+    board = Board("7k/5Q2/6K1/8/8/8/8/8 w - - 0 1")
+    agent = MctsAgent(MctsConfig(time_s=1, max_rollout=0, decisive_moves=False))
+
+    assert agent.choose_move(board) in board.legal_moves
 
 
 def test_mcts_returns_legal_move_without_changing_board() -> None:

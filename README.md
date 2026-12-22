@@ -28,13 +28,14 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 
 Ideas for future exploration; not currently planned.
 
-- MCTS Enhancements: hyperparameter tweaking, Generate legal moves lazily, avoid copying the legal-move list during expansion, move invariant calculations outside the child loop, investigate board-history copying while preserving repetition detection
+- MCTS Enhancements: investigate board-history copying while preserving repetition detection
 - Document future MCTS implementation changes
 - tourn results write up
 - tourn ranked results...
 
-- More agents based on: VLA model, Decision model, stockfish
+- More agents: VLA model, Decision model, stockfish
 - AlphaGo implimentation based on mcts with policy and reward network.
+- mcts enhancements to deal with large search space
 
 ## 📂 Project Structure
 

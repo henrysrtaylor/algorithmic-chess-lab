@@ -38,6 +38,8 @@ settings when constructed.
   the tree depth or the overall game limit. Zero skips random rollout moves.
 - `exploration_parameter`: finite, non-negative number controlling the exploration
   term in tree selection.
+- `decisive_moves`: Boolean, defaults to `True`. Set it to `False` to skip
+  the mate-in-one check before search.
 - `seed`: integer or `None` for the agent's random generator.
 
 Random and Greedy only expose `seed`.
