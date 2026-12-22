@@ -8,12 +8,19 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 
 ## 📜 Results
 
+In a 10-game round robin, Minimax won all four of its games, followed by LLM
+with three wins and MCTS with two. LLM then won twice and drew twice in four
+color-swapped rematches against MCTS. MCTS fared worse than expected given its
+performance in the earlier Connect 4 experiments. The settings were tuned
+informally through human play, so these results are exploratory, not a
+definitive ranking. See the [full results](docs/results.md) for settings, results and
+discussion.
 
 ## 📋 Core Components
 
 - Chess environment backed by python-chess
 - Pygame frontend for human-versus-agent play and watching agents
-- Headless agent-versus-agent games
+- Headless agent-versus-agent games and tournaments with various hyperparameters.
 - Random, Greedy, Minimax, LLM and MCTS agents
 - Validated agent and game configs
 - Sequential round-robin parameter sweeps with CSV traces and JSON win summaries
@@ -33,9 +40,9 @@ The project supports configurable agent-versus-agent matches, human-versus-agent
 
 Ideas for future exploration; not currently planned.
 
-- MCTS enhancements to deal with large search space: transposition reuse (reusing and sharing nodes, so tree is persistent between each choose_move call)
+- MCTS enhancements to deal with large search space: transposition reuse (reusing and sharing nodes, so tree is persistent between each choose_move call), deepen rollout to full simulation
+- AlphaGo implimentation based on mcts with policy and value network.
 - More agents: VLA model, Decision model, stockfish
-- AlphaGo implimentation based on mcts with policy and reward network.
 
 ## 📂 Project Structure
 
