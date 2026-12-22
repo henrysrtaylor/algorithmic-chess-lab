@@ -87,7 +87,8 @@ def expand_setups(
             # combination = (1, False)
             # settings = {"depth": 1, "pruning": False,}
             settings = dict(zip(parameter_names, combination, strict=True))
-            settings["seed"] = agent_seed
+            if algorithm != "llm":
+                settings["seed"] = agent_seed
             # make_config("minimax", **settings) ==
             #   make_config("minimax", depth=1, pruning=False, seed=37)
             config = make_config(algorithm, **settings)

@@ -9,12 +9,14 @@ def main() -> None:
     tournament_seed = 37
     max_plies = 300
 
-    # if parameter obmitted, grid uses default in config settings
+    # Empty grids use each agent's default configuration.
     setups = expand_setups(
         {
             "random": {},
-            "minimax": {"depth": [1, 2]},
-            "mcts": {"time_s": [1], "max_rollout": [4]},
+            "greedy": {},
+            "minimax": {},
+            "mcts": {},
+            "llm": {},
         },
         agent_seed=agent_seed,
     )

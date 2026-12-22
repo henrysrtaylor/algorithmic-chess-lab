@@ -5,22 +5,21 @@
 
 ## Start a tournament
 
-Edit the grids and settings in [app/tournament.py](../app/tournament.py), then
-run from the repository root:
+In [app/tournament.py](../app/tournament.py), add or remove algorithm names in
+the dictionary passed to `expand_setups`. Use an empty dictionary for an
+agent's defaults, or list the values you want to compare. Set the move limit
+and seeds in the launcher. To include `llm`, complete the optional
+[LLM setup](setup.md) first; those games use the configured endpoint.
+
+Run from the repository root:
 
 ```powershell
 uv run python -m app.tournament
 ```
 
-The current example expands to four setups:
-
-- One Random setup.
-- Two Minimax setups, with depths 1 and 2.
-- One MCTS setup, with `time_s=1` and `max_rollout=4`.
-
-It plays six games sequentially, with a limit of 300 plies per game. After each
-game is saved, the terminal shows the pairing, result, termination, plies, and
-elapsed seconds. The results folder is printed when the tournament finishes.
+After each game is saved, the terminal shows the pairing, result, termination,
+plies, and elapsed seconds. The results folder is printed when the tournament
+finishes.
 
 ## Parameter grids
 
@@ -55,7 +54,8 @@ one value: use `"time_s": [1]`, not `"time_s": 1`.
 
 Omitted parameters retain their [config defaults](agent-configuration.md).
 An empty grid such as `"random": {}` creates one default setup. `agent_seed`
-overrides the seed for every config; do not put `seed` inside a grid.
+overrides the seed for local agents; do not put `seed` inside a grid. The LLM
+agent does not expose a seed.
 Empty option lists, duplicate configurations, and invalid settings are rejected.
 
 IDs are generated per algorithm, such as `minimax-1` and `minimax-2`.
@@ -83,7 +83,7 @@ Each game starts with fresh agents and a fresh environment.
 
 ## Seeds and game limits
 
-- `agent_seed` defaults to `37` and initializes each agent's random generator.
+- `agent_seed` defaults to `37` and initializes local agents' random generators.
   Pass `None` for unfixed agent seeds.
 - `tournament_seed` defaults to `37` and separately controls colour assignment.
   It must be an integer.
